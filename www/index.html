@@ -28,10 +28,9 @@
   }
   .profile-wrap { display: flex; align-items: center; gap: 6px; }
   .avatar {
-    width: 42px; height: 42px; border-radius: 50%; border: 3px solid #ffd700;
-    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
-    display: flex; align-items: center; justify-content: center; font-size: 24px;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    width: 44px; height: 44px; border-radius: 50%; border: 3px solid #ffd700;
+    background: url('home-bg.jpg') 18% 20% / 420% no-repeat;
+    font-size: 0; box-shadow: 0 3px 8px rgba(0,0,0,0.45);
   }
   .lv-wrap { display: flex; flex-direction: column; gap: 2px; }
   .lv-pill {
@@ -90,7 +89,7 @@
 
   /* SIDE FLOATING BUTTONS */
   .side-col {
-    position: absolute; top: 96px; display: flex; flex-direction: column; gap: 10px; z-index: 15;
+    position: absolute; top: 34%; display: flex; flex-direction: column; gap: 8px; z-index: 15;
   }
   .side-left { left: 8px; }
   .side-right { right: 8px; }
@@ -118,12 +117,12 @@
   @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
 
   /* BIG GREEN PLAY BUTTON */
-  .play-wrap { z-index: 10; width: 62%; text-align: center; }
+  .play-wrap { z-index: 10; width: 58%; text-align: center; margin-top: 110px; }
   .play-btn {
-    width: 100%; padding: 12px 14px; border-radius: 34px; border: 4px solid #d4ff9e;
+    width: 100%; padding: 10px 14px; border-radius: 34px; border: 4px solid #8d4e1f;
     background: linear-gradient(180deg, #76ff03 0%, #2e7d32 100%);
     color: #fff; cursor: pointer;
-    box-shadow: 0 6px 0 #1b5e20, 0 10px 20px rgba(0,0,0,0.4);
+    box-shadow: inset 0 3px 0 #d4ff9e, 0 6px 0 #5d3010, 0 12px 22px rgba(0,0,0,0.5);
     transition: transform 0.1s;
   }
   .play-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #1b5e20; }
@@ -132,10 +131,13 @@
 
   /* WINDING LEVEL MAP PATH */
   .map-path {
-    width: 100%; height: 135px; position: relative; z-index: 5;
-    display: flex; align-items: flex-end; justify-content: center; gap: 14px;
-    padding-bottom: 6px;
+    width: 100%; height: 195px; position: relative; z-index: 5;
   }
+  .map-path .node { position: absolute; }
+  .map-path .node:nth-child(1) { left: 16%; bottom: 14px; }
+  .map-path .node:nth-child(2) { left: 32%; bottom: 64px; }
+  .map-path .node:nth-child(3) { left: 52%; bottom: 104px; }
+  .map-path .node:nth-child(4) { left: 68%; bottom: 144px; }
   .node {
     width: 54px; height: 42px; border-radius: 50%; border: 3px solid #fff;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
