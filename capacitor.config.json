@@ -1,0 +1,6 @@
+{
+  "appId": "com.berrypaw.kingdom",
+  "appName": "BerryPaw Kingdom",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
