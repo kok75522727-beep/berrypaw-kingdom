@@ -1,0 +1,10 @@
+{
+  "name": "fruit-blast-kingdom",
+  "version": "1.0.0",
+  "description": "Fruit Blast Kingdom - Match 3 Puzzle Game",
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/cli": "^6.1.0",
+    "@capacitor/core": "^6.1.0"
+  }
+}
