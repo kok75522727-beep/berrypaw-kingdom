@@ -1,1 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>BerryPaw Kingdom</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0d1b2a; color: #fff; height: 100vh; overflow: hidden;
+    display: flex; justify-content: center;
+  }
+  #app {
+    width: 100%; max-width: 440px; height: 100vh; position: relative;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: linear-gradient(180deg, #38b6ff 0%, #7ee8fa 38%, #56ab2f 65%, #2d6a4f 100%);
+    box-shadow: 0 0 35px rgba(0,0,0,0.6);
+  }
+  .screen { display: none; flex-direction: column; width: 100%; height: 100%; position: relative; }
+  .screen.active { display: flex; }
 
+  /* TOP HEADER */
+  .top-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; background: linear-gradient(180deg, rgba(0,0,0,0.45), rgba(0,0,0,0.05));
+    z-index: 20; gap: 6px;
+  }
+  .profile-wrap { display: flex; align-items: center; gap: 6px; }
+  .avatar {
+    width: 42px; height: 42px; border-radius: 50%; border: 3px solid #ffd700;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+  }
+  .lv-wrap { display: flex; flex-direction: column; gap: 2px; }
+  .lv-pill {
+    background: linear-gradient(180deg, #2979ff, #1565c0); border: 2px solid #90caf9;
+    border-radius: 12px; padding: 1px 8px; font-size: 11px; font-weight: 900; text-align: center;
+  }
+  .xp-bar {
+    width: 68px; height: 10px; background: rgba(0,0,0,0.55); border-radius: 8px;
+    border: 1px solid #ffd700; overflow: hidden; position: relative;
+  }
+  .xp-fill { height: 100%; width: 45%; background: linear-gradient(90deg, #ffea00, #ff9100); }
+
+  .curr-group { display: flex; align-items: center; gap: 6px; }
+  .curr-pill {
+    display: flex; align-items: center; gap: 4px; background: rgba(0,0,0,0.55);
+    border: 2px solid rgba(255,255,255,0.3); border-radius: 18px;
+    padding: 3px 4px 3px 8px; font-size: 12px; font-weight: 900;
+  }
+  .plus-btn {
+    width: 20px; height: 20px; border-radius: 50%; border: none;
+    background: linear-gradient(180deg, #76ff03, #2e7d32); color: #fff;
+    font-weight: 900; font-size: 14px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gear-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff;
+    background: linear-gradient(180deg, #64b5f6, #1976d2); color: #fff;
+    font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* HOME MAIN AREA */
+  .home-main {
+    flex: 1; position: relative; display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between; padding: 6px 10px 10px;
+    overflow: hidden;
+  }
+  .castle-bg {
+    position: absolute; top: 8px; right: 16px; font-size: 54px; opacity: 0.85;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.25)); pointer-events: none;
+  }
+
+  /* LOGO */
+  .logo-area { text-align: center; z-index: 5; margin-top: 2px; }
+  .crown-top { font-size: 28px; margin-bottom: -8px; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4)); }
+  .logo-main {
+    font-size: 36px; font-weight: 900; line-height: 0.95; letter-spacing: 0.5px;
+    background: linear-gradient(180deg, #fff176 0%, #ff9800 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 3px 0 #7b1fa2) drop-shadow(0 5px 8px rgba(0,0,0,0.45));
+  }
+  .logo-wood {
+    display: inline-block; margin-top: 4px; padding: 3px 16px; border-radius: 14px;
+    background: linear-gradient(180deg, #a15c27, #6d3b15); border: 2px solid #ffca28;
+    color: #fff3cd; font-size: 13px; font-weight: 900; box-shadow: 0 3px 6px rgba(0,0,0,0.35);
+  }
+
+  /* SIDE FLOATING BUTTONS */
+  .side-col {
+    position: absolute; top: 96px; display: flex; flex-direction: column; gap: 10px; z-index: 15;
+  }
+  .side-left { left: 8px; }
+  .side-right { right: 8px; }
+  .side-btn {
+    width: 62px; padding: 6px 4px; border-radius: 14px; border: 2px solid #90caf9;
+    background: linear-gradient(180deg, #2196f3, #0d47a1); color: #fff;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 10px; font-weight: 800; cursor: pointer; position: relative;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.35);
+  }
+  .side-btn.vip { background: linear-gradient(180deg, #ab47bc, #4a148c); border-color: #ffd700; }
+  .side-btn .ico { font-size: 24px; line-height: 1; }
+  .badge-red {
+    position: absolute; top: -5px; right: -5px; width: 18px; height: 18px;
+    border-radius: 50%; background: #ff1744; border: 2px solid #fff;
+    font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* MASCOTS */
+  .characters {
+    display: flex; align-items: flex-end; justify-content: center; gap: 36px;
+    z-index: 4; margin-top: 4px;
+  }
+  .char-girl { font-size: 62px; animation: float 2.6s infinite ease-in-out; }
+  .char-cat { font-size: 56px; animation: float 2.2s infinite ease-in-out 0.3s; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+  /* BIG GREEN PLAY BUTTON */
+  .play-wrap { z-index: 10; width: 62%; text-align: center; }
+  .play-btn {
+    width: 100%; padding: 12px 14px; border-radius: 34px; border: 4px solid #d4ff9e;
+    background: linear-gradient(180deg, #76ff03 0%, #2e7d32 100%);
+    color: #fff; cursor: pointer;
+    box-shadow: 0 6px 0 #1b5e20, 0 10px 20px rgba(0,0,0,0.4);
+    transition: transform 0.1s;
+  }
+  .play-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #1b5e20; }
+  .play-main-txt { font-size: 26px; font-weight: 900; display: block; text-shadow: 0 2px 4px rgba(0,0,0,0.4); }
+  .play-lv-txt { font-size: 13px; font-weight: 800; color: #fff59d; }
+
+  /* WINDING LEVEL MAP PATH */
+  .map-path {
+    width: 100%; height: 135px; position: relative; z-index: 5;
+    display: flex; align-items: flex-end; justify-content: center; gap: 14px;
+    padding-bottom: 6px;
+  }
+  .node {
+    width: 54px; height: 42px; border-radius: 50%; border: 3px solid #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 14px; position: relative;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.35);
+  }
+  .node.done { background: linear-gradient(180deg, #42a5f5, #1565c0); }
+  .node.curr {
+    background: linear-gradient(180deg, #ffca28, #ef6c00); transform: scale(1.15) translateY(-12px);
+    box-shadow: 0 0 16px #fff176, 0 5px 0 #bf360c;
+  }
+  .node.locked { background: linear-gradient(180deg, #90a4ae, #455a64); opacity: 0.9; transform: translateY(-22px); }
+  .node .stars { font-size: 10px; position: absolute; bottom: -12px; white-space: nowrap; }
+  .node .pin { position: absolute; top: -22px; font-size: 18px; animation: float 1.2s infinite; }
+
+  /* WOODEN BOTTOM NAV */
+  .bottom-nav {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
+    padding: 8px 8px 10px; background: linear-gradient(180deg, #8d4e1f, #5d3010);
+    border-top: 3px solid #e0a96d; z-index: 20;
+  }
+  .nav-btn {
+    background: linear-gradient(180deg, #a8642d, #703e16); border: 2px solid #d49b54;
+    border-radius: 12px; padding: 6px 2px; color: #fff; font-size: 10px; font-weight: 800;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+  }
+  .nav-btn.active {
+    background: linear-gradient(180deg, #ffca28, #f57c00); border-color: #fff59d;
+    transform: translateY(-4px); box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+  }
+  .nav-btn span { font-size: 20px; }
+
+  /* GAME SCREEN */
+  #game-screen { background: linear-gradient(180deg, #1e3c72 0%, #2a5298 55%, #1cb5e0 100%); }
+  .hud {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; background: rgba(0,0,0,0.35);
+  }
+  .moves-box {
+    background: linear-gradient(180deg, #ff5f6d, #ffc371); border: 3px solid #fff;
+    border-radius: 16px; padding: 4px 14px; text-align: center; min-width: 72px;
+  }
+  .moves-num { font-size: 24px; font-weight: 900; line-height: 1; }
+  .moves-lbl { font-size: 10px; font-weight: 800; }
+  .goals-box {
+    display: flex; gap: 10px; background: rgba(255,255,255,0.18);
+    padding: 6px 12px; border-radius: 16px; border: 2px solid rgba(255,255,255,0.3);
+  }
+  .goal-item { display: flex; align-items: center; gap: 4px; font-size: 18px; font-weight: 900; }
+  .goal-done { color: #76ff03; }
+
+  .cat-bar-wrap {
+    display: flex; align-items: center; gap: 10px; padding: 6px 14px; background: rgba(0,0,0,0.25);
+  }
+  .cat-btn {
+    width: 46px; height: 46px; border-radius: 50%; border: 3px solid #ffd700;
+    background: #ff9800; font-size: 24px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .cat-btn.ready { animation: pulse 0.8s infinite; background: #ff3d00; box-shadow: 0 0 16px #ffd700; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
+  .bar-bg { flex: 1; height: 14px; background: rgba(255,255,255,0.2); border-radius: 10px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffd700, #ff5722); transition: width 0.25s; }
+  .fever-tag { font-size: 12px; font-weight: 900; color: #ffd700; min-width: 68px; text-align: right; }
+
+  .board-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px; }
+  #board {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    width: 100%; max-width: 390px; aspect-ratio: 1 / 1;
+    background: rgba(255,255,255,0.18); padding: 8px; border-radius: 18px;
+    border: 4px solid #ffe082; touch-action: none;
+  }
+  .cell {
+    background: rgba(255,255,255,0.22); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; position: relative; cursor: pointer; transition: transform 0.15s;
+  }
+  .cell.hole { background: transparent; pointer-events: none; }
+  .cell.selected { transform: scale(1.14); background: rgba(255,255,0,0.45); box-shadow: 0 0 10px #fff; }
+  .cell.stone { background: #5d534a; border: 2px solid #3a322c; font-size: 22px; }
+  .cell.vine::after { content: "🌿"; position: absolute; font-size: 18px; bottom: -2px; right: -2px; }
+  .cell.special-row::before { content: "🚀"; position: absolute; font-size: 14px; top: -2px; right: -2px; }
+  .cell.special-bomb::before { content: "💣"; position: absolute; font-size: 14px; top: -2px; right: -2px; }
+  .cell.special-star { background: radial-gradient(circle, #fff, #ff00ff, #00ffff); }
+
+  /* MODAL */
+  .modal-bg {
+    display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.72);
+    align-items: center; justify-content: center; z-index: 50; padding: 20px;
+  }
+  .modal-bg.active { display: flex; }
+  .modal {
+    width: 100%; max-width: 330px; background: linear-gradient(180deg, #fff, #f3e5f5);
+    color: #333; border-radius: 24px; padding: 20px 18px; text-align: center;
+    border: 4px solid #ffd700; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+  }
+  .modal h2 { margin: 0 0 8px; font-size: 24px; color: #6a1b9a; }
+  .modal p { margin: 6px 0 14px; font-weight: 600; color: #555; white-space: pre-line; }
+  .btn-m {
+    width: 100%; padding: 12px; border-radius: 16px; border: none; margin-top: 8px;
+    font-size: 15px; font-weight: 900; color: #fff; cursor: pointer;
+  }
+  .btn-green { background: linear-gradient(180deg, #56ec38, #1c9c16); }
+  .btn-orange { background: linear-gradient(180deg, #ffb300, #fb8c00); }
+  .btn-gray { background: #78909c; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- HOME SCREEN -->
+  <div id="home-screen" class="screen active">
+    <div class="top-header">
+      <div class="profile-wrap">
+        <div class="avatar">👸🏻</div>
+        <div class="lv-wrap">
+          <div class="lv-pill" id="home-lv-badge">Lv. 1</div>
+          <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+        </div>
+      </div>
+      <div class="curr-group">
+        <div class="curr-pill">🪙 <span id="coin-txt">500</span> <button class="plus-btn" onclick="openShop()">+</button></div>
+        <div class="curr-pill">💎 <span id="gem-txt">25</span> <button class="plus-btn" onclick="openShop()">+</button></div>
+        <button class="gear-btn" onclick="openSettings()">⚙️</button>
+      </div>
+    </div>
+
+    <div class="home-main">
+      <div class="castle-bg">🏰</div>
+
+      <!-- LEFT SIDE BUTTONS -->
+      <div class="side-col side-left">
+        <button class="side-btn" onclick="claimDaily()"><span class="badge-red">!</span><span class="ico">🎁</span>Daily</button>
+        <button class="side-btn" onclick="openRank()"><span class="ico">🏆</span>Rank</button>
+        <button class="side-btn" onclick="openChallenge()"><span class="badge-red">!</span><span class="ico">📅</span>Quest</button>
+      </div>
+
+      <!-- RIGHT SIDE BUTTONS -->
+      <div class="side-col side-right">
+        <button class="side-btn" onclick="openSpin()"><span class="badge-red">!</span><span class="ico">🎡</span>Spin</button>
+        <button class="side-btn" onclick="freeCoinsAd()"><span class="ico">🧰</span>Free</button>
+        <button class="side-btn vip" onclick="openVIP()"><span class="badge-red">!</span><span class="ico">👑</span>VIP</button>
+      </div>
+
+      <!-- LOGO -->
+      <div class="logo-area">
+        <span class="crown-top">👑</span>
+        <div class="logo-main">BerryPaw</div>
+        <div class="logo-wood">🍓 Kingdom • Match 3 🐾</div>
+      </div>
+
+      <!-- MASCOTS -->
+      <div class="characters">
+        <div class="char-girl">👸🏻</div>
+        <div class="char-cat">🐱</div>
+      </div>
+
+      <!-- PLAY BUTTON -->
+      <div class="play-wrap">
+        <button class="play-btn" onclick="startLevel(state.level)">
+          <span class="play-main-txt">▶ Play</span>
+          <span class="play-lv-txt" id="play-lv-txt">Level 1</span>
+        </button>
+      </div>
+
+      <!-- WINDING LEVEL MAP -->
+      <div class="map-path" id="map-path"></div>
+    </div>
+
+    <!-- WOODEN BOTTOM NAV -->
+    <div class="bottom-nav">
+      <button class="nav-btn" onclick="openShop()"><span>🏪</span>Shop</button>
+      <button class="nav-btn" onclick="openBoosters()"><span>🚀</span>Boosters</button>
+      <button class="nav-btn active" onclick="goHome()"><span>🏠</span>Home</button>
+      <button class="nav-btn" onclick="openMapInfo()"><span>🗺️</span>Map</button>
+      <button class="nav-btn" onclick="openSettings()"><span>💠</span>More</button>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="screen">
+    <div class="hud">
+      <button onclick="goHome()" style="background:#fff2;border:2px solid #fff5;color:#fff;border-radius:12px;padding:6px 10px;font-weight:800;cursor:pointer;">🏠</button>
+      <div class="goals-box" id="goals-box"></div>
+      <div class="moves-box">
+        <div class="moves-num" id="moves-txt">20</div>
+        <div class="moves-lbl">MOVES</div>
+      </div>
+    </div>
+
+    <div class="cat-bar-wrap">
+      <div class="cat-btn" id="cat-btn" onclick="useCatSkill()">🐱</div>
+      <div class="bar-bg"><div class="bar-fill" id="cat-fill"></div></div>
+      <div class="fever-tag" id="score-txt">0 pts</div>
+    </div>
+
+    <div class="board-wrap"><div id="board"></div></div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-bg" id="modal-bg">
+    <div class="modal">
+      <h2 id="m-title">Title</h2>
+      <p id="m-desc">Desc</p>
+      <div id="m-actions"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FRUITS = ["🍎", "🍇", "🍐", "🍌", "🍓", "🍊"];
+const SIZE = 7;
+
+let state = JSON.parse(localStorage.getItem("bpk_save_v1")) || {
+  level: 1, coins: 500, gems: 25, xp: 40, lastDaily: "", winsToday: 0
+};
+function save() { localStorage.setItem("bpk_save_v1", JSON.stringify(state)); updateHomeUI(); }
+
+function mulberry32(a) {
+  return function() {
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function getLevelConfig(lv) {
+  const rng = mulberry32(lv * 9973);
+  const isSuper = lv % 10 === 0;
+  const isHard = !isSuper && lv % 5 === 0;
+  const numColors = lv <= 5 ? 4 : (lv <= 25 ? 5 : 6);
+  const baseMoves = Math.max(14, 24 - Math.floor(lv / 25) - (isSuper ? 3 : isHard ? 2 : 0));
+  const target1Count = 10 + Math.min(35, Math.floor(lv * 0.6)) + (isSuper ? 8 : isHard ? 4 : 0);
+  const target2Count = lv >= 3 ? (8 + Math.min(30, Math.floor(lv * 0.5))) : 0;
+
+  const f1 = Math.floor(rng() * numColors);
+  let f2 = Math.floor(rng() * numColors);
+  if (f2 === f1) f2 = (f1 + 1) % numColors;
+
+  const layoutType = lv <= 3 ? 0 : Math.floor(rng() * 4);
+  const holes = new Set();
+  if (layoutType === 1) holes.add("3,3");
+  if (layoutType === 2) ["0,0","0,6","6,0","6,6"].forEach(k => holes.add(k));
+  if (layoutType === 3) ["2,3","3,2","3,3","3,4","4,3"].forEach(k => holes.add(k));
+
+  const stoneCount = lv >= 15 ? Math.min(8, 2 + Math.floor((lv - 15) / 10)) : 0;
+  const vineCount = lv >= 8 ? Math.min(10, 2 + Math.floor((lv - 8) / 8)) : 0;
+
+  const goals = [{ type: f1, count: target1Count }];
+  if (target2Count > 0) goals.push({ type: f2, count: target2Count });
+  return { lv, isHard, isSuper, numColors, moves: baseMoves, goals, holes, stoneCount, vineCount, rng };
+}
+
+function updateHomeUI() {
+  document.getElementById("home-lv-badge").textContent = "Lv. " + state.level;
+  document.getElementById("play-lv-txt").textContent = "Level " + state.level;
+  document.getElementById("coin-txt").textContent = state.coins.toLocaleString();
+  document.getElementById("gem-txt").textContent = state.gems;
+  document.getElementById("xp-fill").style.width = (state.xp % 100) + "%";
+
+  // Render Winding Level Path (Prev, Current, Next 2)
+  const mp = document.getElementById("map-path");
+  const start = Math.max(1, state.level - 1);
+  let html = "";
+  for (let i = start; i < start + 4; i++) {
+    if (i < state.level) {
+      html += `<div class="node done" onclick="startLevel(${i})">${i}<span class="stars">⭐⭐⭐</span></div>`;
+    } else if (i === state.level) {
+      html += `<div class="node curr" onclick="startLevel(${i})"><span class="pin">📍</span>${i}</div>`;
+    } else {
+      html += `<div class="node locked">🔒 ${i}</div>`;
+    }
+  }
+  mp.innerHTML = html;
+}
+
+// GAME ENGINE
+let cfg, grid = [], moves = 0, score = 0, catEnergy = 0, selected = null, busy = false, goals = [];
+
+function goHome() {
+  closeModal();
+  document.getElementById("game-screen").classList.remove("active");
+  document.getElementById("home-screen").classList.add("active");
+  updateHomeUI();
+}
+
+function startLevel(lv) {
+  cfg = getLevelConfig(lv);
+  moves = cfg.moves; score = 0; catEnergy = 0; selected = null; busy = false;
+  goals = cfg.goals.map(g => ({ ...g }));
+  initBoard();
+  document.getElementById("home-screen").classList.remove("active");
+  document.getElementById("game-screen").classList.add("active");
+  closeModal(); renderHUD(); renderBoard();
+}
+
+function initBoard() {
+  grid = [];
+  for (let r = 0; r < SIZE; r++) {
+    grid[r] = [];
+    for (let c = 0; c < SIZE; c++) {
+      if (cfg.holes.has(`${r},${c}`)) { grid[r][c] = { hole: true }; continue; }
+      let f;
+      do { f = Math.floor(Math.random() * cfg.numColors); }
+      while ((c >= 2 && grid[r][c-1]?.fruit === f && grid[r][c-2]?.fruit === f) ||
+             (r >= 2 && grid[r-1][c]?.fruit === f && grid[r-2][c]?.fruit === f));
+      grid[r][c] = { fruit: f, vine: false, stone: 0, special: null };
+    }
+  }
+  let p = 0;
+  while (p < cfg.stoneCount) {
+    let r = Math.floor(cfg.rng() * SIZE), c = Math.floor(cfg.rng() * SIZE);
+    if (!grid[r][c].hole && !grid[r][c].stone) { grid[r][c].stone = 2; grid[r][c].fruit = -1; p++; }
+  }
+  p = 0;
+  while (p < cfg.vineCount) {
+    let r = Math.floor(cfg.rng() * SIZE), c = Math.floor(cfg.rng() * SIZE);
+    if (!grid[r][c].hole && !grid[r][c].stone && !grid[r][c].vine) { grid[r][c].vine = true; p++; }
+  }
+}
+
+function renderHUD() {
+  document.getElementById("moves-txt").textContent = moves;
+  document.getElementById("score-txt").textContent = score + " pts";
+  document.getElementById("cat-fill").style.width = Math.min(100, catEnergy) + "%";
+  document.getElementById("cat-btn").classList.toggle("ready", catEnergy >= 100);
+  document.getElementById("goals-box").innerHTML = goals.map(g =>
+    `<div class="goal-item ${g.count <= 0 ? 'goal-done' : ''}">${FRUITS[g.type]} <span>${g.count <= 0 ? '✔' : g.count}</span></div>`
+  ).join("");
+}
+
+function renderBoard() {
+  const b = document.getElementById("board");
+  b.innerHTML = "";
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+      const cell = grid[r][c];
+      const el = document.createElement("div");
+      el.className = "cell";
+      if (cell.hole) { el.classList.add("hole"); b.appendChild(el); continue; }
+      if (cell.stone > 0) { el.classList.add("stone"); el.textContent = cell.stone === 2 ? "🪨" : "🧱"; }
+      else {
+        el.textContent = cell.special === "star" ? "🌟" : FRUITS[cell.fruit];
+        if (cell.vine) el.classList.add("vine");
+        if (cell.special === "row") el.classList.add("special-row");
+        if (cell.special === "bomb") el.classList.add("special-bomb");
+        if (cell.special === "star") el.classList.add("special-star");
+      }
+      if (selected && selected.r === r && selected.c === c) el.classList.add("selected");
+      el.onclick = () => onCellTap(r, c);
+      b.appendChild(el);
+    }
+  }
+}
+
+function onCellTap(r, c) {
+  if (busy) return;
+  const cell = grid[r][c];
+  if (cell.hole || cell.stone > 0 || cell.vine) return;
+  if (!selected) { selected = { r, c }; renderBoard(); return; }
+  if (Math.abs(selected.r - r) + Math.abs(selected.c - c) === 1) {
+    trySwap(selected.r, selected.c, r, c); selected = null;
+  } else { selected = { r, c }; renderBoard(); }
+}
+
+async function trySwap(r1, c1, r2, c2) {
+  busy = true;
+  const a = grid[r1][c1], b = grid[r2][c2];
+  grid[r1][c1] = b; grid[r2][c2] = a; renderBoard(); await sleep(150);
+
+  if (a.special === "star" || b.special === "star") {
+    moves--; clearColor(a.special === "star" ? b.fruit : a.fruit);
+    grid[r1][c1].fruit = -1; grid[r2][c2].fruit = -1;
+    await resolveCascades(); checkEnd(); busy = false; return;
+  }
+  const matches = findMatches();
+  if (matches.list.length === 0) { grid[r1][c1] = a; grid[r2][c2] = b; renderBoard(); busy = false; return; }
+  moves--; await resolveCascades(matches); checkEnd(); busy = false;
+}
+
+function findMatches() {
+  const matched = new Set(), specials = [];
+  for (let r = 0; r < SIZE; r++) {
+    let run = 1;
+    for (let c = 1; c <= SIZE; c++) {
+      const cur = c < SIZE ? grid[r][c] : null, prev = grid[r][c-1];
+      if (cur && !cur.hole && !cur.stone && !prev.hole && !prev.stone && cur.fruit === prev.fruit && cur.fruit >= 0) run++;
+      else {
+        if (run >= 3) {
+          for (let k = 0; k < run; k++) matched.add(`${r},${c-1-k}`);
+          if (run === 4) specials.push({ r, c: c-2, type: "row", fruit: prev.fruit });
+          if (run >= 5) specials.push({ r, c: c-3, type: "star", fruit: prev.fruit });
+        }
+        run = 1;
+      }
+    }
+  }
+  for (let c = 0; c < SIZE; c++) {
+    let run = 1;
+    for (let r = 1; r <= SIZE; r++) {
+      const cur = r < SIZE ? grid[r][c] : null, prev = grid[r-1][c];
+      if (cur && !cur.hole && !cur.stone && !prev.hole && !prev.stone && cur.fruit === prev.fruit && cur.fruit >= 0) run++;
+      else {
+        if (run >= 3) {
+          for (let k = 0; k < run; k++) matched.add(`${r-1-k},${c}`);
+          if (run === 4) specials.push({ r: r-2, c, type: "bomb", fruit: prev.fruit });
+          if (run >= 5) specials.push({ r: r-3, c, type: "star", fruit: prev.fruit });
+        }
+        run = 1;
+      }
+    }
+  }
+  return { list: [...matched], specials };
+}
+
+function clearColor(f) {
+  for (let r = 0; r < SIZE; r++)
+    for (let c = 0; c < SIZE; c++) if (!grid[r][c].hole && grid[r][c].fruit === f) popCell(r, c);
+}
+
+function popCell(r, c) {
+  const cell = grid[r][c];
+  if (!cell || cell.hole || cell.stone > 0) return;
+  if (cell.vine) { cell.vine = false; return; }
+  if (cell.fruit < 0) return;
+  const f = cell.fruit, sp = cell.special;
+  cell.fruit = -1; cell.special = null; score += 25; catEnergy = Math.min(100, catEnergy + 6);
+  goals.forEach(g => { if (g.type === f && g.count > 0) g.count--; });
+  [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([nr, nc]) => {
+    if (nr>=0 && nr<SIZE && nc>=0 && nc<SIZE && grid[nr][nc].stone > 0) {
+      grid[nr][nc].stone--; if (grid[nr][nc].stone === 0) grid[nr][nc].fruit = -1;
+    }
+  });
+  if (sp === "row") for (let i = 0; i < SIZE; i++) popCell(r, i);
+  if (sp === "bomb") for (let dr=-1; dr<=1; dr++) for (let dc=-1; dc<=1; dc++)
+    if (r+dr>=0 && r+dr<SIZE && c+dc>=0 && c+dc<SIZE) popCell(r+dr, c+dc);
+}
+
+async function resolveCascades(initial) {
+  let res = initial || findMatches(), combo = 0;
+  while (res.list.length > 0) {
+    combo++;
+    res.list.forEach(k => { const [r, c] = k.split(",").map(Number); popCell(r, c); });
+    res.specials.forEach(s => { grid[s.r][s.c] = { fruit: s.fruit, vine: false, stone: 0, special: s.type }; });
+    if (combo >= 3) score += 100;
+    renderHUD(); renderBoard(); await sleep(190);
+    dropAndRefill(); renderBoard(); await sleep(170);
+    res = findMatches();
+  }
+  renderHUD();
+}
+
+function dropAndRefill() {
+  for (let c = 0; c < SIZE; c++) {
+    let write = SIZE - 1;
+    for (let r = SIZE - 1; r >= 0; r--) {
+      if (grid[r][c].hole || grid[r][c].stone > 0) { write = r - 1; continue; }
+      if (grid[r][c].fruit >= 0) {
+        while (write > r && (grid[write][c].hole || grid[write][c].stone > 0)) write--;
+        if (write !== r) { grid[write][c] = grid[r][c]; grid[r][c] = { fruit: -1, vine: false, stone: 0, special: null }; }
+        write--;
+      }
+    }
+    for (let r = 0; r < SIZE; r++) {
+      if (!grid[r][c].hole && !grid[r][c].stone && grid[r][c].fruit < 0)
+        grid[r][c] = { fruit: Math.floor(Math.random() * cfg.numColors), vine: false, stone: 0, special: null };
+    }
+  }
+}
+
+async function useCatSkill() {
+  if (busy || catEnergy < 100) return;
+  busy = true; catEnergy = 0;
+  const r = 3, c = 3;
+  for (let dr=-1; dr<=1; dr++) for (let dc=-1; dc<=1; dc++) popCell(r+dr, c+dc);
+  renderHUD(); renderBoard(); await sleep(200);
+  dropAndRefill(); renderBoard(); await resolveCascades(); checkEnd(); busy = false;
+}
+
+function checkEnd() {
+  if (goals.every(g => g.count <= 0)) {
+    const reward = cfg.isSuper ? 300 : cfg.isHard ? 200 : 100;
+    state.coins += reward; state.xp += 35; state.winsToday++;
+    if (cfg.lv === state.level) state.level++;
+    save();
+    showModal("🎉 VICTORY!", `Level ${cfg.lv} Cleared!\n+${reward} Coins 🪙  +35 XP`, [
+      { text: "NEXT LEVEL ▶", cls: "btn-green", fn: () => startLevel(state.level) },
+      { text: "HOME", cls: "btn-gray", fn: goHome }
+    ]);
+  } else if (moves <= 0) {
+    showModal("😢 OUT OF MOVES", "Get +5 Extra Moves to keep playing!", [
+      { text: "🎬 +5 MOVES (FREE AD)", cls: "btn-orange", fn: () => { moves += 5; closeModal(); renderHUD(); } },
+      { text: "🔄 RETRY LEVEL", cls: "btn-green", fn: () => startLevel(cfg.lv) },
+      { text: "HOME", cls: "btn-gray", fn: goHome }
+    ]);
+  }
+}
+
+// HOME BUTTON ACTIONS
+function showModal(title, desc, buttons) {
+  document.getElementById("m-title").textContent = title;
+  document.getElementById("m-desc").textContent = desc;
+  const box = document.getElementById("m-actions");
+  box.innerHTML = "";
+  buttons.forEach(b => {
+    const el = document.createElement("button");
+    el.className = "btn-m " + b.cls; el.textContent = b.text; el.onclick = b.fn;
+    box.appendChild(el);
+  });
+  document.getElementById("modal-bg").classList.add("active");
+}
+function closeModal() { document.getElementById("modal-bg").classList.remove("active"); }
+
+function claimDaily() {
+  const today = new Date().toDateString();
+  if (state.lastDaily === today) return showModal("🎁 Daily Reward", "Already claimed today!\nCome back tomorrow.", [{text:"OK", cls:"btn-gray", fn:closeModal}]);
+  state.lastDaily = today; state.coins += 300; state.gems += 5; save();
+  showModal("🎁 Daily Reward", "Claimed +300 Coins 🪙 & +5 Gems 💎!", [{text:"AWESOME!", cls:"btn-green", fn:closeModal}]);
+}
+function openSpin() {
+  const win = [100, 200, 350, 500, 50][Math.floor(Math.random()*5)];
+  state.coins += win; save();
+  showModal("🎡 Spin Wheel", `You won +${win} Coins 🪙!`, [{text:"COLLECT", cls:"btn-green", fn:closeModal}]);
+}
+function freeCoinsAd() {
+  state.coins += 150; save();
+  showModal("🧰 Free Coins", "Rewarded Ad Bonus:\n+150 Coins 🪙 added!", [{text:"OK", cls:"btn-green", fn:closeModal}]);
+}
+function openRank() {
+  showModal("🏆 Kingdom Rank", `Your Level: ${state.level}\nTotal Coins: ${state.coins.toLocaleString()}\nRank: #${Math.max(1, 500 - state.level * 3)}`, [{text:"CLOSE", cls:"btn-gray", fn:closeModal}]);
+}
+function openChallenge() {
+  showModal("📅 Daily Quest", `Win 3 Levels Today\nProgress: ${Math.min(3, state.winsToday)} / 3`, [
+    { text: state.winsToday >= 3 ? "CLAIM +400 COINS" : "PLAY NOW", cls: "btn-green", fn: () => {
+      if (state.winsToday >= 3) { state.coins += 400; state.winsToday = 0; save(); closeModal(); }
+      else startLevel(state.level);
+    }},
+    { text: "CLOSE", cls: "btn-gray", fn: closeModal }
+  ]);
+}
+function openShop() {
+  showModal("🏪 Kingdom Shop", "Exchange Gems for Coins:", [
+    { text: "10 💎 -> 500 🪙", cls: "btn-orange", fn: () => { if(state.gems>=10){state.gems-=10; state.coins+=500; save(); closeModal();} else alert("Not enough Gems!"); }},
+    { text: "CLOSE", cls: "btn-gray", fn: closeModal }
+  ]);
+}
+function openBoosters() {
+  showModal("🚀 Boosters", "Match 4 = Rocket 🚀\nMatch 5 = Rainbow Star 🌟\nFill Cat Bar = 3x3 Paw Bomb 🐱", [{text:"GOT IT", cls:"btn-green", fn:closeModal}]);
+}
+function openVIP() {
+  showModal("👑 VIP Club", "No forced ads & 2x Daily Rewards!\n(Ready for Google Play Billing)", [{text:"CLOSE", cls:"btn-gray", fn:closeModal}]);
+}
+function openMapInfo() {
+  showModal("🗺️ World Map", `500+ Progressive Levels!\nCurrent Stage: Level ${state.level}`, [{text:"PLAY LEVEL " + state.level, cls:"btn-green", fn:()=>startLevel(state.level)}, {text:"CLOSE", cls:"btn-gray", fn:closeModal}]);
+}
+function openSettings() {
+  showModal("⚙️ Settings", "BerryPaw Kingdom v1.0", [
+    { text: "RESET PROGRESS", cls: "btn-orange", fn: () => { if(confirm("Reset all save data?")){ localStorage.removeItem("bpk_save_v1"); location.reload(); } }},
+    { text: "CLOSE", cls: "btn-gray", fn: closeModal }
+  ]);
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+updateHomeUI();
+</script>
+</body>
+</html>
