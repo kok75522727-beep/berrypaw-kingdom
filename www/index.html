@@ -158,11 +158,12 @@
   .nav-btn svg { width: 26px; height: 26px; }
 
   /* =========================================================
-     GAMEPLAY SCREEN (MATCHING 1000139018.png REFERENCE UI)
+     GAMEPLAY SCREEN (FULL-WIDTH LARGE BOARD + BOTTOM BOOSTERS)
      ========================================================= */
   #game-screen {
     background: url('game-bg.jpg') center top / cover no-repeat;
     position: relative;
+    justify-content: space-between;
   }
   #game-screen.shake { animation: screenShake 0.28s ease-in-out; }
   @keyframes screenShake {
@@ -172,7 +173,7 @@
   /* TOP GAME HUD */
   .g-top-hud {
     display: flex; align-items: flex-start; justify-content: space-between;
-    padding: 10px 8px 0; z-index: 20; position: relative;
+    padding: 8px 8px 0; z-index: 20; position: relative;
   }
   .pause-btn {
     width: 42px; height: 42px; border-radius: 50%; border: 3px solid #e1f5fe;
@@ -187,7 +188,7 @@
   .lv-plaque {
     background: linear-gradient(180deg, #7b1fa2 0%, #4a148c 100%);
     border: 3px solid #ffd54f; border-radius: 18px;
-    padding: 4px 14px 6px; text-align: center; min-width: 126px;
+    padding: 4px 14px 6px; text-align: center; min-width: 124px;
     box-shadow: inset 0 2px 0 rgba(255,255,255,0.35), 0 4px 0 #2a0854, 0 6px 14px rgba(0,0,0,0.5);
   }
   .lv-plaque-title { font-size: 13px; font-weight: 900; color: #fff; text-shadow: 0 2px 2px #000; }
@@ -208,16 +209,16 @@
     box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), 0 4px 0 #4a2307, 0 6px 12px rgba(0,0,0,0.5);
     text-align: center;
   }
-  .moves-plaque { padding: 4px 10px 6px; min-width: 62px; }
+  .moves-plaque { padding: 4px 10px 6px; min-width: 60px; }
   .plaque-hdr {
     font-size: 11px; font-weight: 900; color: #fff8e1; text-shadow: 0 1px 2px #3e1d05;
     border-bottom: 1.5px solid rgba(255,255,255,0.2); padding-bottom: 2px; margin-bottom: 2px;
   }
-  .moves-big { font-size: 26px; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 2px 3px #3e1d05; }
+  .moves-big { font-size: 25px; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 2px 3px #3e1d05; }
   .moves-big.low { color: #ff5252; animation: badgePop 0.7s infinite; }
 
-  .goal-plaque { padding: 4px 7px 6px; min-width: 74px; }
-  .goal-list { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; }
+  .goal-plaque { padding: 4px 7px 6px; min-width: 72px; }
+  .goal-list { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
   .goal-row {
     display: flex; align-items: center; justify-content: space-between; gap: 4px;
     background: rgba(0,0,0,0.25); border-radius: 8px; padding: 1px 5px;
@@ -226,117 +227,64 @@
   .goal-row svg { width: 20px; height: 20px; flex-shrink: 0; }
   .goal-row.done { color: #76ff03; }
 
-  /* CAT ENERGY PILL (Over the Cat Companion) */
+  /* CAT ENERGY PILL & COMBO SIGN (Cleanly in the upper character zone) */
   .cat-skill-pill {
-    position: absolute; top: 27.5%; left: 37%; z-index: 18;
+    position: absolute; top: 27%; left: 37%; z-index: 18;
     background: linear-gradient(180deg, #ffca28, #ef6c00); border: 2px solid #fff;
-    border-radius: 14px; padding: 2px 8px; font-size: 10px; font-weight: 900;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.45); cursor: pointer; display: flex; align-items: center; gap: 4px;
+    border-radius: 14px; padding: 3px 9px; font-size: 11px; font-weight: 900;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.5); cursor: pointer; display: flex; align-items: center; gap: 4px;
   }
   .cat-skill-pill.ready {
     background: linear-gradient(180deg, #ff1744, #d50000); border-color: #ffea00;
     animation: badgePop 0.7s infinite; box-shadow: 0 0 16px #ffea00;
   }
 
-  /* MIDDLE PLAYFIELD + SIDE WIDGETS */
+  .combo-sign {
+    position: absolute; right: 10px; top: 22.5%; z-index: 18;
+    background: linear-gradient(180deg, #b86b2b, #733a10); border: 2.5px solid #ffd54f;
+    border-radius: 14px; padding: 4px 12px; text-align: center;
+    box-shadow: 0 4px 0 #421f06, 0 6px 14px rgba(0,0,0,0.5);
+    transition: transform 0.2s;
+  }
+  .combo-sign.pop { transform: scale(1.22); box-shadow: 0 0 18px #ffea00, 0 4px 0 #421f06; }
+  .combo-lbl { font-size: 10px; font-weight: 900; color: #fff8e1; line-height: 1; text-shadow: 0 1px 2px #000; }
+  .combo-val { font-size: 17px; font-weight: 900; color: #ffea00; line-height: 1.05; text-shadow: 0 2px 2px #3e1d05; }
+
+  /* MIDDLE PLAYFIELD - LARGE FULL-WIDTH 7x7 BOARD */
   .g-middle {
     flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
-    padding-top: 96px; padding-bottom: 18px;
+    padding-top: 88px; min-height: 0;
   }
 
-  /* Left Vertical Booster Capsule */
-  .booster-dock {
-    position: absolute; left: 5px; top: 34%; z-index: 22;
-    background: linear-gradient(180deg, #6a1b9a 0%, #38006b 100%);
-    border: 2.5px solid #ffd54f; border-radius: 26px;
-    padding: 6px 4px; display: flex; flex-direction: column; gap: 7px;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.6), inset 0 2px 0 rgba(255,255,255,0.3);
-  }
-  .b-slot {
-    width: 42px; height: 42px; border-radius: 50%; border: 2.5px solid #90caf9;
-    background: radial-gradient(circle at 35% 30%, #42a5f5, #1565c0);
-    display: flex; align-items: center; justify-content: center;
-    position: relative; cursor: pointer; transition: transform 0.12s;
-  }
-  .b-slot:active { transform: scale(0.9); }
-  .b-slot.armed {
-    border-color: #ffea00; background: radial-gradient(circle, #ff9100, #dd2c00);
-    box-shadow: 0 0 14px #ffea00; transform: scale(1.12);
-  }
-  .b-slot svg { width: 25px; height: 25px; }
-  .b-cnt {
-    position: absolute; bottom: -3px; right: -3px; min-width: 17px; height: 17px;
-    border-radius: 50%; background: #5e35b1; border: 1.5px solid #fff;
-    font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center; padding: 0 2px;
-  }
-
-  /* Bottom-Left Wooden Combo Sign */
-  .combo-sign {
-    position: absolute; left: 6px; bottom: 10px; z-index: 24;
-    background: linear-gradient(180deg, #b86b2b, #733a10); border: 2.5px solid #ffd54f;
-    border-radius: 14px; padding: 5px 12px; text-align: center;
-    box-shadow: 0 4px 0 #421f06, 0 6px 14px rgba(0,0,0,0.55);
-    transform: rotate(-4deg); transition: transform 0.2s;
-  }
-  .combo-sign.pop { transform: rotate(-4deg) scale(1.22); box-shadow: 0 0 18px #ffea00, 0 4px 0 #421f06; }
-  .combo-crown { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); font-size: 18px; }
-  .combo-lbl { font-size: 11px; font-weight: 900; color: #fff8e1; line-height: 1; text-shadow: 0 1px 2px #000; }
-  .combo-val { font-size: 18px; font-weight: 900; color: #ffea00; line-height: 1.05; text-shadow: 0 2px 2px #3e1d05; }
-
-  /* Right Purple Shield Banner: "Collect X More!" */
-  .collect-shield {
-    position: absolute; right: 5px; top: 37%; z-index: 22;
-    width: 60px; background: linear-gradient(180deg, #8e24aa 0%, #4a148c 100%);
-    border: 2.5px solid #ffd54f; border-radius: 14px 14px 28px 28px;
-    padding: 8px 3px 8px; text-align: center;
-    box-shadow: 0 6px 14px rgba(0,0,0,0.55);
-  }
-  .shield-crown { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 20px; }
-  .shield-txt { font-size: 9px; font-weight: 900; line-height: 1.1; color: #fff; text-shadow: 0 1px 2px #000; }
-  .shield-num { font-size: 13px; font-weight: 900; color: #ffea00; display: block; }
-  .shield-fruit { margin-top: 3px; display: flex; justify-content: center; }
-  .shield-fruit svg { width: 32px; height: 32px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45)); }
-
-  /* Bottom-Right Glowing Treasure Chest */
-  .chest-btn {
-    position: absolute; right: 6px; bottom: 10px; z-index: 24;
-    width: 62px; height: 58px; cursor: pointer; display: flex; flex-direction: column; align-items: center;
-  }
-  .chest-btn.ready { animation: wobble 1.8s infinite; filter: drop-shadow(0 0 12px #ffea00); }
-  .chest-tag {
-    background: rgba(0,0,0,0.72); border: 1.5px solid #ffd700; border-radius: 10px;
-    padding: 1px 6px; font-size: 9px; font-weight: 900; color: #ffea00; margin-top: -4px;
-  }
-
-  /* GOLDEN ORNATE 7x7 BOARD */
   .board-frame {
-    width: 69%; max-width: 292px; aspect-ratio: 1 / 1; position: relative;
+    width: 93%; max-width: 398px; aspect-ratio: 1 / 1; position: relative;
     background: linear-gradient(180deg, #ffda44, #e69500);
-    padding: 6px; border-radius: 18px;
-    box-shadow: 0 0 0 2px #8d4e1f, 0 12px 28px rgba(0,0,0,0.65), inset 0 2px 3px #fff9c4;
+    padding: 7px; border-radius: 22px;
+    box-shadow: 0 0 0 2.5px #8d4e1f, 0 14px 30px rgba(0,0,0,0.65), inset 0 2px 4px #fff9c4;
     z-index: 15;
   }
   .board-leaf-tl, .board-leaf-tr {
-    position: absolute; top: -11px; font-size: 20px; z-index: 16; pointer-events: none;
-    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5));
+    position: absolute; top: -13px; font-size: 24px; z-index: 16; pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5));
   }
-  .board-leaf-tl { left: 6px; transform: rotate(-25deg); }
-  .board-leaf-tr { right: 6px; transform: rotate(25deg); }
+  .board-leaf-tl { left: 8px; transform: rotate(-25deg); }
+  .board-leaf-tr { right: 8px; transform: rotate(25deg); }
 
   #board {
-    width: 100%; height: 100%; display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
-    background: rgba(20, 38, 72, 0.84); padding: 4px; border-radius: 13px;
+    width: 100%; height: 100%; display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
+    background: rgba(24, 58, 118, 0.72); backdrop-filter: blur(3px);
+    padding: 5px; border-radius: 16px;
     touch-action: none; position: relative; overflow: hidden;
   }
   .cell {
-    background: rgba(255, 255, 255, 0.11); border-radius: 7px;
+    background: rgba(255, 255, 255, 0.16); border-radius: 9px;
     display: flex; align-items: center; justify-content: center;
     position: relative; cursor: pointer; transition: transform 0.14s, background 0.14s;
   }
-  .cell.alt { background: rgba(255, 255, 255, 0.18); }
+  .cell.alt { background: rgba(255, 255, 255, 0.25); }
   .cell.selected {
-    transform: scale(1.14); background: rgba(255, 238, 88, 0.45);
-    box-shadow: inset 0 0 8px #fff, 0 0 10px #ffea00; z-index: 4;
+    transform: scale(1.13); background: rgba(255, 238, 88, 0.48);
+    box-shadow: inset 0 0 10px #fff, 0 0 12px #ffea00; z-index: 4;
   }
   .cell.honey {
     background: linear-gradient(180deg, #ffca28 0%, #ff8f00 100%);
@@ -347,42 +295,89 @@
     border: 2px solid #5c3317; box-shadow: inset 0 0 0 2px #a4682e;
   }
   .cell.ice::after {
-    content: ""; position: absolute; inset: 1px; border-radius: 6px;
+    content: ""; position: absolute; inset: 1px; border-radius: 8px;
     background: linear-gradient(135deg, rgba(179,229,252,0.68), rgba(41,182,246,0.45));
     border: 2px solid #e1f5fe; box-shadow: inset 0 0 8px #fff; pointer-events: none;
   }
   .piece-svg {
-    width: 86%; height: 86%; pointer-events: none;
-    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.45));
+    width: 88%; height: 88%; pointer-events: none;
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.42));
     animation: dropIn 0.22s ease-out;
   }
+  .piece-svg.pop-anim {
+    transform: scale(1.42); opacity: 0; transition: transform 0.18s ease-out, opacity 0.18s ease-out;
+  }
   @keyframes dropIn { 0%{transform:translateY(-24px) scale(0.85);opacity:0.4} 100%{transform:translateY(0) scale(1);opacity:1} }
+
+  /* BOTTOM BOOSTER & CHEST DOCK */
+  .g-bottom-dock {
+    width: 100%; padding: 6px 10px 12px; z-index: 24;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: linear-gradient(0deg, rgba(0,0,0,0.52) 0%, rgba(0,0,0,0) 100%);
+  }
+  .booster-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(180deg, #7b1fa2 0%, #38006b 100%);
+    border: 3px solid #ffd54f; border-radius: 34px;
+    padding: 6px 14px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.65), inset 0 2px 0 rgba(255,255,255,0.35);
+  }
+  .b-slot {
+    width: 48px; height: 48px; border-radius: 50%; border: 2.5px solid #90caf9;
+    background: radial-gradient(circle at 35% 30%, #42a5f5, #1565c0);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; cursor: pointer; transition: transform 0.12s;
+  }
+  .b-slot:active { transform: scale(0.9); }
+  .b-slot.armed {
+    border-color: #ffea00; background: radial-gradient(circle, #ff9100, #dd2c00);
+    box-shadow: 0 0 16px #ffea00; transform: scale(1.12);
+  }
+  .b-slot svg { width: 28px; height: 28px; }
+  .b-cnt {
+    position: absolute; bottom: -3px; right: -3px; min-width: 19px; height: 19px;
+    border-radius: 50%; background: #5e35b1; border: 2px solid #fff;
+    font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; padding: 0 2px;
+  }
+
+  .chest-btn {
+    width: 60px; height: 58px; cursor: pointer; display: flex; flex-direction: column; align-items: center;
+    background: rgba(0,0,0,0.35); border: 2px solid rgba(255,215,0,0.5); border-radius: 16px; padding: 2px;
+  }
+  .chest-btn.ready { animation: wobble 1.8s infinite; border-color: #ffea00; box-shadow: 0 0 14px #ffea00; }
+  .chest-tag {
+    background: rgba(0,0,0,0.8); border: 1px solid #ffd700; border-radius: 8px;
+    padding: 0 5px; font-size: 9px; font-weight: 900; color: #ffea00; margin-top: -4px;
+  }
+  @keyframes wobble {
+    0%,80%,100%{transform:rotate(0)} 85%{transform:rotate(-10deg) scale(1.08)} 90%{transform:rotate(10deg) scale(1.08)} 95%{transform:rotate(-5deg)}
+  }
 
   /* BEAM & PARTICLE EFFECTS */
   .beam-h, .beam-v {
     position: absolute; background: linear-gradient(90deg, transparent, #fff, #ffea00, #ff1744, #fff, transparent);
     box-shadow: 0 0 16px #ffea00; z-index: 30; pointer-events: none; animation: beamFlash 0.35s forwards;
   }
-  .beam-h { left: 0; right: 0; height: 14px; transform: translateY(-50%); }
-  .beam-v { top: 0; bottom: 0; width: 14px; transform: translateX(-50%); background: linear-gradient(180deg, transparent, #fff, #ffea00, #ff1744, #fff, transparent); }
+  .beam-h { left: 0; right: 0; height: 16px; transform: translateY(-50%); }
+  .beam-v { top: 0; bottom: 0; width: 16px; transform: translateX(-50%); background: linear-gradient(180deg, transparent, #fff, #ffea00, #ff1744, #fff, transparent); }
   @keyframes beamFlash { 0%{opacity:1;transform:scale(1)} 100%{opacity:0;transform:scale(1.4)} }
 
   .particle {
-    position: absolute; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; z-index: 35;
+    position: absolute; width: 9px; height: 9px; border-radius: 50%; pointer-events: none; z-index: 35;
     animation: burst 0.55s ease-out forwards;
   }
   @keyframes burst { 0%{transform:translate(0,0) scale(1);opacity:1} 100%{transform:translate(var(--dx),var(--dy)) scale(0.2);opacity:0} }
 
   .float-pts {
-    position: absolute; font-weight: 900; font-size: 18px; color: #ffea00;
+    position: absolute; font-weight: 900; font-size: 20px; color: #ffea00;
     -webkit-text-stroke: 1px #5d3010; text-shadow: 0 3px 6px #000; pointer-events: none; z-index: 40;
     animation: floatUp 0.75s ease-out forwards;
   }
   @keyframes floatUp { 0%{transform:translateY(0) scale(0.8);opacity:1} 100%{transform:translateY(-48px) scale(1.25);opacity:0} }
 
   .target-banner {
-    position: absolute; top: 24%; left: 50%; transform: translateX(-50%);
-    background: rgba(0,0,0,0.82); border: 2px solid #ffea00; border-radius: 16px;
+    position: absolute; top: 32%; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.85); border: 2px solid #ffea00; border-radius: 16px;
     padding: 5px 14px; font-size: 12px; font-weight: 900; color: #ffea00; z-index: 30;
     display: none; white-space: nowrap;
   }
@@ -525,17 +520,30 @@
       </div>
     </div>
 
-    <!-- CAT COMPANION SKILL PILL -->
+    <!-- CAT SKILL & COMBO BADGE -->
     <div class="cat-skill-pill" id="cat-pill" onclick="useCatSkill()">
       🐾 <span id="cat-pct">0%</span>
     </div>
 
+    <div class="combo-sign" id="combo-sign">
+      <div class="combo-lbl">Combo</div>
+      <div class="combo-val" id="combo-val">x1</div>
+    </div>
+
     <div class="target-banner" id="target-banner">Tap any tile on the board!</div>
 
-    <!-- MIDDLE PLAYFIELD -->
+    <!-- LARGE FULL-WIDTH 7x7 BOARD -->
     <div class="g-middle" id="g-middle">
-      <!-- LEFT BOOSTER CAPSULE -->
-      <div class="booster-dock">
+      <div class="board-frame">
+        <span class="board-leaf-tl">🌿</span>
+        <span class="board-leaf-tr">🌿</span>
+        <div id="board"></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM BOOSTER BAR & TREASURE CHEST -->
+    <div class="g-bottom-dock">
+      <div class="booster-bar">
         <div class="b-slot" id="bslot-hammer" onclick="selectBooster('hammer')" title="Hammer">
           <svg viewBox="0 0 36 36"><rect x="16" y="14" width="4" height="18" rx="2" fill="#ffcc80" stroke="#5d4037" stroke-width="1.2"/><rect x="8" y="6" width="20" height="10" rx="3" fill="#ffd54f" stroke="#e65100" stroke-width="1.5"/></svg>
           <span class="b-cnt" id="cnt-hammer">3</span>
@@ -549,35 +557,13 @@
           <span class="b-cnt" id="cnt-bomb">2</span>
         </div>
         <div class="b-slot" id="bslot-plus5" onclick="usePlus5()" title="+5 Moves">
-          <span style="font-size:15px;font-weight:900;color:#fff;text-shadow:0 2px 2px #000">+5</span>
+          <span style="font-size:16px;font-weight:900;color:#fff;text-shadow:0 2px 2px #000">+5</span>
           <span class="b-cnt" id="cnt-plus5">2</span>
         </div>
       </div>
 
-      <!-- BOTTOM-LEFT COMBO WOOD SIGN -->
-      <div class="combo-sign" id="combo-sign">
-        <span class="combo-crown">👑</span>
-        <div class="combo-lbl">Combo</div>
-        <div class="combo-val" id="combo-val">x1</div>
-      </div>
-
-      <!-- CENTER 7x7 GOLDEN BOARD -->
-      <div class="board-frame">
-        <span class="board-leaf-tl">🌿</span>
-        <span class="board-leaf-tr">🌿</span>
-        <div id="board"></div>
-      </div>
-
-      <!-- RIGHT SHIELD BANNER -->
-      <div class="collect-shield" id="collect-shield">
-        <span class="shield-crown">👑</span>
-        <div class="shield-txt">Collect<span class="shield-num" id="shield-num">20 More!</span></div>
-        <div class="shield-fruit" id="shield-fruit"></div>
-      </div>
-
-      <!-- BOTTOM-RIGHT TREASURE CHEST -->
       <div class="chest-btn" id="chest-btn" onclick="openChest()">
-        <svg width="56" height="48" viewBox="0 0 60 50">
+        <svg width="46" height="40" viewBox="0 0 60 50">
           <rect x="8" y="22" width="44" height="24" rx="5" fill="#d87a28" stroke="#fff59d" stroke-width="2"/>
           <path d="M8 22 Q30 6 52 22 Z" fill="#f59e0b" stroke="#fff59d" stroke-width="2"/>
           <circle cx="22" cy="22" r="4" fill="#ffea00"/><circle cx="30" cy="20" r="5" fill="#e040fb"/><circle cx="38" cy="22" r="4" fill="#ffea00"/>
@@ -601,19 +587,12 @@
 <script>
 const SIZE = 7;
 
-// 6 GLOSSY 3D VECTOR FRUITS (Matching Reference Image 1000139018.png)
 const FRUIT_SVGS = [
-  // 0: Strawberry
   `<svg class="piece-svg" viewBox="0 0 64 64"><defs><radialGradient id="g0" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ff8a80"/><stop offset="55%" stop-color="#e53935"/><stop offset="100%" stop-color="#8e0000"/></radialGradient></defs><path d="M32 14 C16 14 10 26 14 40 C18 52 27 59 32 60 C37 59 46 52 50 40 C54 26 48 14 32 14 Z" fill="url(#g0)" stroke="#ffcdd2" stroke-width="1.5"/><path d="M18 16 Q32 23 46 16 Q38 8 32 13 Q26 8 18 16 Z" fill="#43a047" stroke="#a5d6a7" stroke-width="1.2"/><circle cx="24" cy="29" r="1.7" fill="#fff59d"/><circle cx="32" cy="27" r="1.7" fill="#fff59d"/><circle cx="40" cy="29" r="1.7" fill="#fff59d"/><circle cx="22" cy="39" r="1.7" fill="#fff59d"/><circle cx="32" cy="38" r="1.7" fill="#fff59d"/><circle cx="42" cy="39" r="1.7" fill="#fff59d"/><circle cx="28" cy="49" r="1.7" fill="#fff59d"/><circle cx="36" cy="49" r="1.7" fill="#fff59d"/></svg>`,
-  // 1: Orange
   `<svg class="piece-svg" viewBox="0 0 64 64"><defs><radialGradient id="g1" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ffe082"/><stop offset="55%" stop-color="#fb8c00"/><stop offset="100%" stop-color="#bf360c"/></radialGradient></defs><circle cx="32" cy="34" r="23" fill="url(#g1)" stroke="#fff3e0" stroke-width="1.5"/><ellipse cx="38" cy="12" rx="8" ry="4" transform="rotate(-20 38 12)" fill="#43a047"/><circle cx="32" cy="13" r="2.5" fill="#2e7d32"/><ellipse cx="24" cy="24" rx="6" ry="3" transform="rotate(-30 24 24)" fill="#fff" opacity="0.45"/></svg>`,
-  // 2: Blueberry
   `<svg class="piece-svg" viewBox="0 0 64 64"><defs><radialGradient id="g2" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#82b1ff"/><stop offset="55%" stop-color="#1e88e5"/><stop offset="100%" stop-color="#0d47a1"/></radialGradient></defs><circle cx="32" cy="33" r="22" fill="url(#g2)" stroke="#bbdefb" stroke-width="1.5"/><polygon points="32,12 36,17 42,15 39,21 43,25 36,24 32,29 28,24 21,25 25,21 22,15 28,17" fill="#0d47a1"/><ellipse cx="23" cy="26" rx="5" ry="3" transform="rotate(-25 23 26)" fill="#fff" opacity="0.5"/></svg>`,
-  // 3: Kiwi
   `<svg class="piece-svg" viewBox="0 0 64 64"><defs><radialGradient id="g3" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#f1f8e9"/><stop offset="40%" stop-color="#7cb342"/><stop offset="100%" stop-color="#33691e"/></radialGradient></defs><circle cx="32" cy="32" r="23" fill="url(#g3)" stroke="#dcedc8" stroke-width="2"/><ellipse cx="32" cy="32" rx="8" ry="10" fill="#f9fbe7"/><g fill="#212121"><circle cx="32" cy="18" r="1.6"/><circle cx="42" cy="22" r="1.6"/><circle cx="45" cy="32" r="1.6"/><circle cx="42" cy="42" r="1.6"/><circle cx="32" cy="46" r="1.6"/><circle cx="22" cy="42" r="1.6"/><circle cx="19" cy="32" r="1.6"/><circle cx="22" cy="22" r="1.6"/></g></svg>`,
-  // 4: Grape Cluster
   `<svg class="piece-svg" viewBox="0 0 64 64"><defs><radialGradient id="g4" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ea80fc"/><stop offset="60%" stop-color="#8e24aa"/><stop offset="100%" stop-color="#4a148c"/></radialGradient></defs><path d="M32 14 Q36 7 42 9" fill="none" stroke="#5d4037" stroke-width="3" stroke-linecap="round"/><ellipse cx="26" cy="12" rx="7" ry="3.5" fill="#43a047"/><circle cx="23" cy="24" r="9" fill="url(#g4)"/><circle cx="41" cy="24" r="9" fill="url(#g4)"/><circle cx="32" cy="27" r="9.5" fill="url(#g4)"/><circle cx="25" cy="37" r="9" fill="url(#g4)"/><circle cx="39" cy="37" r="9" fill="url(#g4)"/><circle cx="32" cy="48" r="9" fill="url(#g4)"/></svg>`,
-  // 5: Lemon
   `<svg class="piece-svg" viewBox="0 0 64 64"><defs><radialGradient id="g5" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ffff8d"/><stop offset="60%" stop-color="#fdd835"/><stop offset="100%" stop-color="#f57f17"/></radialGradient></defs><path d="M12 36 C12 20 26 12 42 14 C48 12 52 16 50 22 C52 38 44 52 28 52 C22 54 12 48 12 36 Z" fill="url(#g5)" stroke="#fff9c4" stroke-width="1.5"/><ellipse cx="26" cy="24" rx="7" ry="3" transform="rotate(-35 26 24)" fill="#fff" opacity="0.55"/></svg>`
 ];
 
@@ -631,7 +610,6 @@ let state = JSON.parse(localStorage.getItem("bpk_save_v2")) || {
 };
 function save() { localStorage.setItem("bpk_save_v2", JSON.stringify(state)); updateHomeUI(); }
 
-// SOUND ENGINE
 let audioCtx = null;
 function playTone(freq, type = "sine", dur = 0.12, vol = 0.15) {
   if (!state.sound) return;
@@ -689,7 +667,6 @@ function getLevelConfig(lv) {
   const numColors = lv <= 3 ? 5 : 6;
   const baseMoves = Math.max(16, 24 - Math.floor(lv / 30) - (isSuper ? 3 : isHard ? 2 : 0));
 
-  // Pick 3 distinct goal fruits (like reference image: Strawberry, Orange, Grape)
   const indices = [0, 1, 4, 2, 3, 5];
   const gCount = lv === 1 ? 2 : 3;
   const goals = [];
@@ -772,22 +749,19 @@ function initBoard() {
       do { f = Math.floor(Math.random() * cfg.numColors); }
       while ((c >= 2 && grid[r][c-1]?.fruit === f && grid[r][c-2]?.fruit === f) ||
              (r >= 2 && grid[r-1][c]?.fruit === f && grid[r-2][c]?.fruit === f));
-      grid[r][c] = { fruit: f, crate: false, ice: false, honey: false, special: null };
+      grid[r][c] = { fruit: f, crate: false, ice: false, honey: false, special: null, popping: false };
     }
   }
-  // Place Crates (lower half like reference image)
   let placed = 0;
   while (placed < cfg.crateCount) {
     let r = 4 + Math.floor(cfg.rng() * 3), c = Math.floor(cfg.rng() * SIZE);
     if (!grid[r][c].crate) { grid[r][c].crate = true; grid[r][c].fruit = -1; placed++; }
   }
-  // Place Ice Blocks
   placed = 0;
   while (placed < cfg.iceCount) {
     let r = 4 + Math.floor(cfg.rng() * 3), c = Math.floor(cfg.rng() * SIZE);
     if (!grid[r][c].crate && !grid[r][c].ice) { grid[r][c].ice = true; placed++; }
   }
-  // Place Honey Tiles (bottom rows like reference image)
   placed = 0;
   while (placed < cfg.honeyCount) {
     let r = 5 + Math.floor(cfg.rng() * 2), c = Math.floor(cfg.rng() * SIZE);
@@ -800,14 +774,12 @@ function renderHUD() {
   mEl.textContent = moves;
   mEl.classList.toggle("low", moves <= 5);
 
-  // Stars & Progress
   const pct = Math.min(100, Math.round((score / cfg.targetScore) * 100));
   document.getElementById("g-prog-fill").style.width = pct + "%";
   document.getElementById("g-star-1").classList.toggle("earned", pct >= 30);
   document.getElementById("g-star-2").classList.toggle("earned", pct >= 65);
   document.getElementById("g-star-3").classList.toggle("earned", pct >= 100);
 
-  // Goals Plaque
   document.getElementById("goals-box").innerHTML = goals.map(g => `
     <div class="goal-row ${g.count <= 0 ? 'done' : ''}">
       ${FRUIT_SVGS[g.type]}
@@ -815,17 +787,10 @@ function renderHUD() {
     </div>
   `).join("");
 
-  // Right Shield ("Collect X More!")
-  const activeGoal = goals.find(g => g.count > 0) || goals[0];
-  document.getElementById("shield-num").textContent = activeGoal.count > 0 ? `${activeGoal.count} More!` : "Done!";
-  document.getElementById("shield-fruit").innerHTML = FRUIT_SVGS[activeGoal.type];
-
-  // Cat Companion Pill
   const catPct = Math.min(100, Math.round(catEnergy));
   document.getElementById("cat-pct").textContent = catPct >= 100 ? "BLAST!" : catPct + "%";
   document.getElementById("cat-pill").classList.toggle("ready", catPct >= 100);
 
-  // Chest
   document.getElementById("chest-tag").textContent = `${Math.min(15, chestCharge)}/15`;
   document.getElementById("chest-btn").classList.toggle("ready", chestCharge >= 15);
 }
@@ -861,6 +826,10 @@ function renderBoard() {
         else if (cell.special === "bomb") el.innerHTML = SPECIAL_SVGS.bomb;
         else if (cell.special === "star") el.innerHTML = SPECIAL_SVGS.star;
         else if (cell.fruit >= 0) el.innerHTML = FRUIT_SVGS[cell.fruit];
+
+        if (cell.popping && el.firstChild) {
+          el.firstChild.classList.add("pop-anim");
+        }
       }
       if (selected && selected.r === r && selected.c === c) el.classList.add("selected");
 
@@ -891,12 +860,11 @@ function renderBoard() {
 async function onCellTap(r, c) {
   if (busy) return;
 
-  // Handle Targeted Boosters (Hammer / Bomb)
   if (armedBooster === "hammer") {
     busy = true; state.boosters.hammer--; armedBooster = null; save(); updateBoosterUI();
     sfxBomb(); spawnParticles(r, c, "#ffd54f", 12);
     smashCell(r, c);
-    renderHUD(); renderBoard(); await sleep(200);
+    renderHUD(); renderBoard(); await sleep(180);
     dropAndRefill(); renderBoard(); await resolveCascades(); checkEnd(); busy = false; return;
   }
   if (armedBooster === "bomb") {
@@ -905,7 +873,7 @@ async function onCellTap(r, c) {
     for (let dr = -1; dr <= 1; dr++)
       for (let dc = -1; dc <= 1; dc++)
         if (r+dr>=0 && r+dr<SIZE && c+dc>=0 && c+dc<SIZE) smashCell(r+dr, c+dc);
-    renderHUD(); renderBoard(); await sleep(220);
+    renderHUD(); renderBoard(); await sleep(200);
     dropAndRefill(); renderBoard(); await resolveCascades(); checkEnd(); busy = false; return;
   }
 
@@ -913,10 +881,9 @@ async function onCellTap(r, c) {
   if (cell.crate || cell.ice) return;
   sfxClick();
 
-  // Double-tap a special piece to activate it immediately!
   if (selected && selected.r === r && selected.c === c && cell.special) {
     selected = null; busy = true; moves--;
-    popCell(r, c); renderHUD(); renderBoard(); await sleep(220);
+    popCell(r, c); renderHUD(); renderBoard(); await sleep(190);
     dropAndRefill(); renderBoard(); await resolveCascades(); checkEnd(); busy = false; return;
   }
 
@@ -929,9 +896,8 @@ async function onCellTap(r, c) {
 async function trySwap(r1, c1, r2, c2) {
   busy = true;
   const a = grid[r1][c1], b = grid[r2][c2];
-  grid[r1][c1] = b; grid[r2][c2] = a; renderBoard(); await sleep(150);
+  grid[r1][c1] = b; grid[r2][c2] = a; renderBoard(); await sleep(140);
 
-  // Rainbow Orb Combo!
   if (a.special === "star" || b.special === "star") {
     moves--; triggerShake(); sfxBomb();
     const other = a.special === "star" ? b : a;
@@ -948,15 +914,14 @@ async function trySwap(r1, c1, r2, c2) {
         }
       }
     }
-    renderHUD(); renderBoard(); await sleep(240);
+    renderHUD(); renderBoard(); await sleep(210);
     dropAndRefill(); renderBoard(); await resolveCascades(); checkEnd(); busy = false; return;
   }
 
-  // Two specials swapped together
   if (a.special && b.special) {
     moves--; triggerShake(); sfxBomb();
     popCell(r1, c1); popCell(r2, c2);
-    renderHUD(); renderBoard(); await sleep(220);
+    renderHUD(); renderBoard(); await sleep(190);
     dropAndRefill(); renderBoard(); await resolveCascades(); checkEnd(); busy = false; return;
   }
 
@@ -978,7 +943,7 @@ function findMatches() {
     let run = 1;
     for (let c = 1; c <= SIZE; c++) {
       const cur = c < SIZE ? grid[r][c] : null, prev = grid[r][c-1];
-      if (cur && !cur.crate && !prev.crate && cur.fruit === prev.fruit && cur.fruit >= 0) run++;
+      if (cur && !cur.crate && !prev.crate && !cur.popping && !prev.popping && cur.fruit === prev.fruit && cur.fruit >= 0) run++;
       else {
         if (run >= 3) {
           const cells = [];
@@ -993,7 +958,7 @@ function findMatches() {
     let run = 1;
     for (let r = 1; r <= SIZE; r++) {
       const cur = r < SIZE ? grid[r][c] : null, prev = grid[r-1][c];
-      if (cur && !cur.crate && !prev.crate && cur.fruit === prev.fruit && cur.fruit >= 0) run++;
+      if (cur && !cur.crate && !prev.crate && !cur.popping && !prev.popping && cur.fruit === prev.fruit && cur.fruit >= 0) run++;
       else {
         if (run >= 3) {
           const cells = [];
@@ -1005,7 +970,6 @@ function findMatches() {
     }
   }
 
-  // Check L/T intersections -> Star Bomb
   hRuns.forEach(hr => {
     vRuns.forEach(vr => {
       const overlap = hr.cells.find(id => vr.cells.includes(id));
@@ -1039,21 +1003,20 @@ function smashCell(r, c) {
 
 function popCell(r, c) {
   const cell = grid[r][c];
-  if (!cell || cell.crate) return;
+  if (!cell || cell.crate || cell.popping) return;
   if (cell.honey) { cell.honey = false; score += 25; }
   if (cell.ice) { cell.ice = false; score += 25; return; }
   if (cell.fruit < 0 && !cell.special) return;
 
   const f = cell.fruit, sp = cell.special;
-  cell.fruit = -1; cell.special = null;
+  cell.popping = true;
   score += 35;
   catEnergy = Math.min(100, catEnergy + 6);
   chestCharge = Math.min(15, chestCharge + 1);
-  spawnParticles(r, c, "#fff59d", 5);
+  spawnParticles(r, c, "#fff59d", 6);
 
   if (f >= 0) goals.forEach(g => { if (g.type === f && g.count > 0) g.count--; });
 
-  // Damage adjacent crates
   [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([nr, nc]) => {
     if (nr>=0 && nr<SIZE && nc>=0 && nc<SIZE && grid[nr][nc].crate) {
       grid[nr][nc].crate = false; grid[nr][nc].fruit = -1;
@@ -1097,12 +1060,18 @@ async function resolveCascades(initial) {
 
     spawnFloatPts(combo >= 2 ? `Combo x${combo}!` : `+${res.list.length * 35}`);
     res.list.forEach(k => { const [r, c] = k.split(",").map(Number); popCell(r, c); });
+    renderHUD(); renderBoard(); await sleep(170);
+
+    // Clear popped pieces & spawn specials
+    for (let r = 0; r < SIZE; r++)
+      for (let c = 0; c < SIZE; c++)
+        if (grid[r][c].popping) { grid[r][c].fruit = -1; grid[r][c].special = null; grid[r][c].popping = false; }
+
     res.specials.forEach(s => {
-      grid[s.r][s.c] = { fruit: s.fruit, crate: false, ice: false, honey: grid[s.r][s.c].honey, special: s.type };
+      grid[s.r][s.c] = { fruit: s.fruit, crate: false, ice: false, honey: grid[s.r][s.c].honey, special: s.type, popping: false };
     });
     if (combo >= 3) score += combo * 60;
-    renderHUD(); renderBoard(); await sleep(190);
-    dropAndRefill(); renderBoard(); await sleep(170);
+    dropAndRefill(); renderBoard(); await sleep(160);
     res = findMatches();
   }
   renderHUD();
@@ -1112,14 +1081,15 @@ function dropAndRefill() {
   for (let c = 0; c < SIZE; c++) {
     let write = SIZE - 1;
     for (let r = SIZE - 1; r >= 0; r--) {
+      if (grid[r][c].popping) { grid[r][c].fruit = -1; grid[r][c].special = null; grid[r][c].popping = false; }
       if (grid[r][c].crate) { write = r - 1; continue; }
       if (grid[r][c].fruit >= 0 || grid[r][c].special) {
         while (write > r && grid[write][c].crate) write--;
         if (write !== r) {
           const keepHoneyWrite = grid[write][c].honey;
           const keepHoneyCur = grid[r][c].honey;
-          grid[write][c] = { ...grid[r][c], honey: keepHoneyWrite };
-          grid[r][c] = { fruit: -1, crate: false, ice: false, honey: keepHoneyCur, special: null };
+          grid[write][c] = { ...grid[r][c], honey: keepHoneyWrite, popping: false };
+          grid[r][c] = { fruit: -1, crate: false, ice: false, honey: keepHoneyCur, special: null, popping: false };
         }
         write--;
       }
@@ -1128,16 +1098,13 @@ function dropAndRefill() {
       if (!grid[r][c].crate && grid[r][c].fruit < 0 && !grid[r][c].special) {
         grid[r][c] = {
           fruit: Math.floor(Math.random() * cfg.numColors),
-          crate: false, ice: false, honey: grid[r][c].honey, special: null
+          crate: false, ice: false, honey: grid[r][c].honey, special: null, popping: false
         };
       }
     }
   }
 }
 
-// =========================================================
-// BOOSTERS, CAT SKILL & CHEST
-// =========================================================
 function selectBooster(type) {
   if (busy) return;
   sfxClick();
@@ -1185,7 +1152,7 @@ async function useCatSkill() {
   spawnFloatPts("🐾 PAW ROYAL BLAST!");
   for (let dr = -1; dr <= 1; dr++)
     for (let dc = -1; dc <= 1; dc++) smashCell(3 + dr, 3 + dc);
-  renderHUD(); renderBoard(); await sleep(220);
+  renderHUD(); renderBoard(); await sleep(200);
   dropAndRefill(); renderBoard(); await resolveCascades(); checkEnd(); busy = false;
 }
 
@@ -1196,9 +1163,6 @@ function openChest() {
   spawnFloatPts("🧰 +120 COINS!");
 }
 
-// =========================================================
-// VISUAL FX & MODALS
-// =========================================================
 function triggerShake() {
   const gs = document.getElementById("game-screen");
   gs.classList.remove("shake"); void gs.offsetWidth; gs.classList.add("shake");
@@ -1322,7 +1286,7 @@ function openVIP() {
   showModal("👑 VIP Club", "No forced ads & 2x Daily Rewards!\n(Ready for Google Play Billing)", [{text:"CLOSE", cls:"btn-gray", fn:closeModal}]);
 }
 function openSettings() {
-  showModal("⚙️ Settings", "BerryPaw Kingdom v1.3", [
+  showModal("⚙️ Settings", "BerryPaw Kingdom v1.4", [
     { text: state.sound ? "🔊 SOUND: ON" : "🔇 SOUND: OFF", cls: "btn-green", fn: () => { state.sound = !state.sound; save(); openSettings(); } },
     { text: "RESET PROGRESS", cls: "btn-orange", fn: () => { if(confirm("Reset all save data?")){ localStorage.removeItem("bpk_save_v2"); location.reload(); } }},
     { text: "CLOSE", cls: "btn-gray", fn: closeModal }
