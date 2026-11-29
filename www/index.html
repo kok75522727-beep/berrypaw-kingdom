@@ -272,7 +272,7 @@
 
   #board {
     width: 100%; height: 100%; display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
-    background: rgba(24, 58, 118, 0.72); backdrop-filter: blur(3px);
+    background: rgba(18, 44, 92, 0.88);
     padding: 5px; border-radius: 16px;
     touch-action: none; position: relative; overflow: hidden;
   }
@@ -302,12 +302,22 @@
   .piece-svg {
     width: 88%; height: 88%; pointer-events: none;
     filter: drop-shadow(0 3px 3px rgba(0,0,0,0.42));
-    animation: dropIn 0.22s ease-out;
+  }
+  .piece-svg.swapping {
+    transition: transform 0.17s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 5;
+  }
+  .piece-svg.falling {
+    animation: dropIn 0.24s cubic-bezier(0.25, 0.9, 0.35, 1.08);
   }
   .piece-svg.pop-anim {
     transform: scale(1.42); opacity: 0; transition: transform 0.18s ease-out, opacity 0.18s ease-out;
   }
-  @keyframes dropIn { 0%{transform:translateY(-24px) scale(0.85);opacity:0.4} 100%{transform:translateY(0) scale(1);opacity:1} }
+  @keyframes dropIn {
+    0% { transform: translateY(var(--drop-from, -105%)); }
+    85% { transform: translateY(4%); }
+    100% { transform: translateY(0); }
+  }
 
   /* BOTTOM BOOSTER & CHEST DOCK */
   .g-bottom-dock {
@@ -829,6 +839,10 @@ function renderBoard() {
 
         if (cell.popping && el.firstChild) {
           el.firstChild.classList.add("pop-anim");
+        } else if (cell.fall > 0 && el.firstChild) {
+          el.firstChild.classList.add("falling");
+          el.firstChild.style.setProperty("--drop-from", `-${cell.fall * 105}%`);
+          cell.fall = 0;
         }
       }
       if (selected && selected.r === r && selected.c === c) el.classList.add("selected");
@@ -857,6 +871,17 @@ function renderBoard() {
   }
 }
 
+async function animateSwap(r1, c1, r2, c2) {
+  const b = document.getElementById("board");
+  const el1 = b.children[r1 * SIZE + c1]?.querySelector(".piece-svg");
+  const el2 = b.children[r2 * SIZE + c2]?.querySelector(".piece-svg");
+  const dx = (c2 - c1) * 106;
+  const dy = (r2 - r1) * 106;
+  if (el1) { el1.classList.add("swapping"); el1.style.transform = `translate(${dx}%, ${dy}%)`; }
+  if (el2) { el2.classList.add("swapping"); el2.style.transform = `translate(${-dx}%, ${-dy}%)`; }
+  await sleep(175);
+}
+
 async function onCellTap(r, c) {
   if (busy) return;
 
@@ -865,7 +890,7 @@ async function onCellTap(r, c) {
     sfxBomb(); spawnParticles(r, c, "#ffd54f", 12);
     smashCell(r, c);
     renderHUD(); renderBoard(); await sleep(180);
-    dropAndRefill(); renderBoard(); await resolveCascades(); checkEnd(); busy = false; return;
+    dropAndRefill(); renderBoard(); await sleep(220); await resolveCascades(); checkEnd(); busy = false; return;
   }
   if (armedBooster === "bomb") {
     busy = true; state.boosters.bomb--; armedBooster = null; save(); updateBoosterUI();
@@ -874,7 +899,7 @@ async function onCellTap(r, c) {
       for (let dc = -1; dc <= 1; dc++)
         if (r+dr>=0 && r+dr<SIZE && c+dc>=0 && c+dc<SIZE) smashCell(r+dr, c+dc);
     renderHUD(); renderBoard(); await sleep(200);
-    dropAndRefill(); renderBoard(); await resolveCascades(); checkEnd(); busy = false; return;
+    dropAndRefill(); renderBoard(); await sleep(220); await resolveCascades(); checkEnd(); busy = false; return;
   }
 
   const cell = grid[r][c];
@@ -884,7 +909,7 @@ async function onCellTap(r, c) {
   if (selected && selected.r === r && selected.c === c && cell.special) {
     selected = null; busy = true; moves--;
     popCell(r, c); renderHUD(); renderBoard(); await sleep(190);
-    dropAndRefill(); renderBoard(); await resolveCascades(); checkEnd(); busy = false; return;
+    dropAndRefill(); renderBoard(); await sleep(220); await resolveCascades(); checkEnd(); busy = false; return;
   }
 
   if (!selected) { selected = { r, c }; renderBoard(); return; }
@@ -895,8 +920,9 @@ async function onCellTap(r, c) {
 
 async function trySwap(r1, c1, r2, c2) {
   busy = true;
+  await animateSwap(r1, c1, r2, c2);
   const a = grid[r1][c1], b = grid[r2][c2];
-  grid[r1][c1] = b; grid[r2][c2] = a; renderBoard(); await sleep(140);
+  grid[r1][c1] = b; grid[r2][c2] = a; renderBoard();
 
   if (a.special === "star" || b.special === "star") {
     moves--; triggerShake(); sfxBomb();
@@ -915,18 +941,19 @@ async function trySwap(r1, c1, r2, c2) {
       }
     }
     renderHUD(); renderBoard(); await sleep(210);
-    dropAndRefill(); renderBoard(); await resolveCascades(); checkEnd(); busy = false; return;
+    dropAndRefill(); renderBoard(); await sleep(220); await resolveCascades(); checkEnd(); busy = false; return;
   }
 
   if (a.special && b.special) {
     moves--; triggerShake(); sfxBomb();
     popCell(r1, c1); popCell(r2, c2);
     renderHUD(); renderBoard(); await sleep(190);
-    dropAndRefill(); renderBoard(); await resolveCascades(); checkEnd(); busy = false; return;
+    dropAndRefill(); renderBoard(); await sleep(220); await resolveCascades(); checkEnd(); busy = false; return;
   }
 
   const matches = findMatches();
   if (matches.list.length === 0) {
+    await animateSwap(r1, c1, r2, c2);
     grid[r1][c1] = a; grid[r2][c2] = b; renderBoard(); busy = false; return;
   }
   moves--;
@@ -1088,17 +1115,21 @@ function dropAndRefill() {
         if (write !== r) {
           const keepHoneyWrite = grid[write][c].honey;
           const keepHoneyCur = grid[r][c].honey;
-          grid[write][c] = { ...grid[r][c], honey: keepHoneyWrite, popping: false };
-          grid[r][c] = { fruit: -1, crate: false, ice: false, honey: keepHoneyCur, special: null, popping: false };
+          grid[write][c] = { ...grid[r][c], honey: keepHoneyWrite, popping: false, fall: write - r };
+          grid[r][c] = { fruit: -1, crate: false, ice: false, honey: keepHoneyCur, special: null, popping: false, fall: 0 };
         }
         write--;
       }
+    }
+    let spawnCount = 0;
+    for (let r = SIZE - 1; r >= 0; r--) {
+      if (!grid[r][c].crate && grid[r][c].fruit < 0 && !grid[r][c].special) spawnCount++;
     }
     for (let r = 0; r < SIZE; r++) {
       if (!grid[r][c].crate && grid[r][c].fruit < 0 && !grid[r][c].special) {
         grid[r][c] = {
           fruit: Math.floor(Math.random() * cfg.numColors),
-          crate: false, ice: false, honey: grid[r][c].honey, special: null, popping: false
+          crate: false, ice: false, honey: grid[r][c].honey, special: null, popping: false, fall: spawnCount
         };
       }
     }
