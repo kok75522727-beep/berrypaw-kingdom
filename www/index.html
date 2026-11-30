@@ -126,7 +126,7 @@
   .play-lv-txt { font-size: 13px; font-weight: 900; color: #fff59d; text-shadow: 0 1px 3px #000; }
 
   .map-scroll-box {
-    position: absolute; top: 51%; bottom: 0; left: 10%; right: 10%;
+    position: absolute; top: 54%; bottom: 0; left: 10%; right: 10%;
     overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; z-index: 10; scrollbar-width: none;
   }
   .map-scroll-box::-webkit-scrollbar { display: none; }
@@ -224,7 +224,7 @@
     background: rgba(0,0,0,0.25); border-radius: 8px; padding: 1px 5px;
     font-size: 13px; font-weight: 900;
   }
-  .goal-row svg { width: 20px; height: 20px; flex-shrink: 0; }
+  .goal-row img { width: 22px; height: 22px; object-fit: contain; flex-shrink: 0; }
   .goal-row.done { color: #76ff03; }
 
   /* CAT ENERGY PILL & COMBO SIGN (Cleanly in the upper character zone) */
@@ -272,7 +272,7 @@
 
   #board {
     width: 100%; height: 100%; display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
-    background: rgba(24, 58, 118, 0.72); backdrop-filter: blur(3px);
+    background: linear-gradient(180deg, #1e5bbf 0%, #103b8a 100%) !important;
     padding: 5px; border-radius: 16px;
     touch-action: none; position: relative; overflow: hidden;
   }
@@ -299,15 +299,26 @@
     background: linear-gradient(135deg, rgba(179,229,252,0.68), rgba(41,182,246,0.45));
     border: 2px solid #e1f5fe; box-shadow: inset 0 0 8px #fff; pointer-events: none;
   }
-  .piece-svg {
-    width: 88%; height: 88%; pointer-events: none;
+  .piece-img {
+    width: 92%; height: 92%; object-fit: contain; pointer-events: none;
     filter: drop-shadow(0 3px 3px rgba(0,0,0,0.42));
-    animation: dropIn 0.22s ease-out;
   }
-  .piece-svg.pop-anim {
-    transform: scale(1.42); opacity: 0; transition: transform 0.18s ease-out, opacity 0.18s ease-out;
+  .piece-img.rot-h { transform: rotate(90deg); }
+  .piece-img.swapping {
+    transition: transform 0.17s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 5;
   }
-  @keyframes dropIn { 0%{transform:translateY(-24px) scale(0.85);opacity:0.4} 100%{transform:translateY(0) scale(1);opacity:1} }
+  .piece-img.falling {
+    animation: dropIn 0.24s cubic-bezier(0.25, 0.9, 0.35, 1.08);
+  }
+  .piece-img.pop-anim {
+    transform: scale(1.45); opacity: 0; transition: transform 0.18s ease-out, opacity 0.18s ease-out;
+  }
+  @keyframes dropIn {
+    0% { transform: translateY(var(--drop-from, -105%)); }
+    85% { transform: translateY(4%); }
+    100% { transform: translateY(0); }
+  }
 
   /* BOTTOM BOOSTER & CHEST DOCK */
   .g-bottom-dock {
@@ -586,20 +597,60 @@
 
 <script>
 const SIZE = 7;
+const SPRITES = { fruits: [], specials: {} };
 
-const FRUIT_SVGS = [
-  `<svg class="piece-svg" viewBox="0 0 64 64"><defs><radialGradient id="g0" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ff8a80"/><stop offset="55%" stop-color="#e53935"/><stop offset="100%" stop-color="#8e0000"/></radialGradient></defs><path d="M32 14 C16 14 10 26 14 40 C18 52 27 59 32 60 C37 59 46 52 50 40 C54 26 48 14 32 14 Z" fill="url(#g0)" stroke="#ffcdd2" stroke-width="1.5"/><path d="M18 16 Q32 23 46 16 Q38 8 32 13 Q26 8 18 16 Z" fill="#43a047" stroke="#a5d6a7" stroke-width="1.2"/><circle cx="24" cy="29" r="1.7" fill="#fff59d"/><circle cx="32" cy="27" r="1.7" fill="#fff59d"/><circle cx="40" cy="29" r="1.7" fill="#fff59d"/><circle cx="22" cy="39" r="1.7" fill="#fff59d"/><circle cx="32" cy="38" r="1.7" fill="#fff59d"/><circle cx="42" cy="39" r="1.7" fill="#fff59d"/><circle cx="28" cy="49" r="1.7" fill="#fff59d"/><circle cx="36" cy="49" r="1.7" fill="#fff59d"/></svg>`,
-  `<svg class="piece-svg" viewBox="0 0 64 64"><defs><radialGradient id="g1" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ffe082"/><stop offset="55%" stop-color="#fb8c00"/><stop offset="100%" stop-color="#bf360c"/></radialGradient></defs><circle cx="32" cy="34" r="23" fill="url(#g1)" stroke="#fff3e0" stroke-width="1.5"/><ellipse cx="38" cy="12" rx="8" ry="4" transform="rotate(-20 38 12)" fill="#43a047"/><circle cx="32" cy="13" r="2.5" fill="#2e7d32"/><ellipse cx="24" cy="24" rx="6" ry="3" transform="rotate(-30 24 24)" fill="#fff" opacity="0.45"/></svg>`,
-  `<svg class="piece-svg" viewBox="0 0 64 64"><defs><radialGradient id="g2" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#82b1ff"/><stop offset="55%" stop-color="#1e88e5"/><stop offset="100%" stop-color="#0d47a1"/></radialGradient></defs><circle cx="32" cy="33" r="22" fill="url(#g2)" stroke="#bbdefb" stroke-width="1.5"/><polygon points="32,12 36,17 42,15 39,21 43,25 36,24 32,29 28,24 21,25 25,21 22,15 28,17" fill="#0d47a1"/><ellipse cx="23" cy="26" rx="5" ry="3" transform="rotate(-25 23 26)" fill="#fff" opacity="0.5"/></svg>`,
-  `<svg class="piece-svg" viewBox="0 0 64 64"><defs><radialGradient id="g3" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#f1f8e9"/><stop offset="40%" stop-color="#7cb342"/><stop offset="100%" stop-color="#33691e"/></radialGradient></defs><circle cx="32" cy="32" r="23" fill="url(#g3)" stroke="#dcedc8" stroke-width="2"/><ellipse cx="32" cy="32" rx="8" ry="10" fill="#f9fbe7"/><g fill="#212121"><circle cx="32" cy="18" r="1.6"/><circle cx="42" cy="22" r="1.6"/><circle cx="45" cy="32" r="1.6"/><circle cx="42" cy="42" r="1.6"/><circle cx="32" cy="46" r="1.6"/><circle cx="22" cy="42" r="1.6"/><circle cx="19" cy="32" r="1.6"/><circle cx="22" cy="22" r="1.6"/></g></svg>`,
-  `<svg class="piece-svg" viewBox="0 0 64 64"><defs><radialGradient id="g4" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ea80fc"/><stop offset="60%" stop-color="#8e24aa"/><stop offset="100%" stop-color="#4a148c"/></radialGradient></defs><path d="M32 14 Q36 7 42 9" fill="none" stroke="#5d4037" stroke-width="3" stroke-linecap="round"/><ellipse cx="26" cy="12" rx="7" ry="3.5" fill="#43a047"/><circle cx="23" cy="24" r="9" fill="url(#g4)"/><circle cx="41" cy="24" r="9" fill="url(#g4)"/><circle cx="32" cy="27" r="9.5" fill="url(#g4)"/><circle cx="25" cy="37" r="9" fill="url(#g4)"/><circle cx="39" cy="37" r="9" fill="url(#g4)"/><circle cx="32" cy="48" r="9" fill="url(#g4)"/></svg>`,
-  `<svg class="piece-svg" viewBox="0 0 64 64"><defs><radialGradient id="g5" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ffff8d"/><stop offset="60%" stop-color="#fdd835"/><stop offset="100%" stop-color="#f57f17"/></radialGradient></defs><path d="M12 36 C12 20 26 12 42 14 C48 12 52 16 50 22 C52 38 44 52 28 52 C22 54 12 48 12 36 Z" fill="url(#g5)" stroke="#fff9c4" stroke-width="1.5"/><ellipse cx="26" cy="24" rx="7" ry="3" transform="rotate(-35 26 24)" fill="#fff" opacity="0.55"/></svg>`
-];
+function sliceSheet(src, cols, rows, callback) {
+  const img = new Image();
+  img.onload = () => {
+    const sw = Math.floor(img.width / cols);
+    const sh = Math.floor(img.height / rows);
+    const results = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cv = document.createElement("canvas");
+        cv.width = sw; cv.height = sh;
+        const ctx = cv.getContext("2d");
+        ctx.drawImage(img, c * sw, r * sh, sw, sh, 0, 0, sw, sh);
+        const id = ctx.getImageData(0, 0, sw, sh);
+        const d = id.data;
+        let minX = sw, minY = sh, maxX = 0, maxY = 0;
+        for (let y = 0; y < sh; y++) {
+          for (let x = 0; x < sw; x++) {
+            const i = (y * sw + x) * 4;
+            const rC = d[i], gC = d[i+1], bC = d[i+2];
+            const minRGB = Math.min(rC, gC, bC);
+            const sat = Math.max(rC, gC, bC) - minRGB;
+            if (minRGB > 215 && sat < 28) {
+              d[i+3] = 0;
+            } else {
+              if (minRGB > 185 && sat < 35) d[i+3] = Math.max(0, Math.round((215 - minRGB) * 8));
+              if (x < minX) minX = x; if (x > maxX) maxX = x;
+              if (y < minY) minY = y; if (y > maxY) maxY = y;
+            }
+          }
+        }
+        ctx.putImageData(id, 0, 0);
+        const cw = Math.max(10, maxX - minX + 8);
+        const ch = Math.max(10, maxY - minY + 8);
+        const out = document.createElement("canvas");
+        out.width = cw; out.height = ch;
+        out.getContext("2d").drawImage(cv, Math.max(0, minX - 4), Math.max(0, minY - 4), cw, ch, 0, 0, cw, ch);
+        results.push(out.toDataURL("image/png"));
+      }
+    }
+    callback(results);
+  };
+  img.src = src;
+}
 
-const SPECIAL_SVGS = {
-  rocketH: `<svg class="piece-svg" viewBox="0 0 64 64"><rect x="12" y="22" width="40" height="20" rx="10" fill="#fff" stroke="#d50000" stroke-width="2.5"/><rect x="20" y="22" width="8" height="20" fill="#ff1744"/><rect x="36" y="22" width="8" height="20" fill="#ff1744"/><polygon points="56,32 46,20 46,44" fill="#ff1744"/><polygon points="8,32 18,20 18,44" fill="#ff1744"/></svg>`,
-  rocketV: `<svg class="piece-svg" viewBox="0 0 64 64"><rect x="22" y="12" width="20" height="40" rx="10" fill="#fff" stroke="#d50000" stroke-width="2.5"/><rect x="22" y="20" width="20" height="8" fill="#ff1744"/><rect x="22" y="36" width="20" height="8" fill="#ff1744"/><polygon points="32,8 20,18 44,18" fill="#ff1744"/><polygon points="32,56 20,46 44,46" fill="#ff1744"/></svg>`,
-  bomb: `<svg class="piece-svg" viewBox="0 0 64 64"><defs><radialGradient id="gb" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ce93d8"/><stop offset="60%" stop-color="#6a1b9a"/><stop offset="100%" stop-color="#2a0845"/></radialGradient></defs><circle cx="32" cy="34" r="21" fill="url(#gb)" stroke="#ffd54f" stroke-width="2"/><polygon points="32,21 35,29 44,29 37,34 39,43 32,38 25,43 27,34 20,29 29,29" fill="#ffea00"/><path d="M40 15 Q46 8 52 11" fill="none" stroke="#ffd54f" stroke-width="3"/><circle cx="52" cy="11" r="4" fill="#ff1744"/></svg>`,
+sliceSheet("fruits.png", 3, 2, (list) => {
+  SPRITES.fruits = list;
+  if (document.getElementById("game-screen").classList.contains("active")) { renderHUD(); renderBoard(); }
+});
+sliceSheet("specials.png", 2, 2, (list) => {
+  SPRITES.specials = { rocket: list[0], bomb: list[1], star: list[2], crate: list[3] };
+  if (document.getElementById("game-screen").classList.contains("active")) renderBoard();
+});"34" r="21" fill="url(#gb)" stroke="#ffd54f" stroke-width="2"/><polygon points="32,21 35,29 44,29 37,34 39,43 32,38 25,43 27,34 20,29 29,29" fill="#ffea00"/><path d="M40 15 Q46 8 52 11" fill="none" stroke="#ffd54f" stroke-width="3"/><circle cx="52" cy="11" r="4" fill="#ff1744"/></svg>`,
   star: `<svg class="piece-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="23" fill="#fff" stroke="#ffea00" stroke-width="3"/><path d="M32 32 L32 9 A23 23 0 0 1 52 21 Z" fill="#ff1744"/><path d="M32 32 L52 21 A23 23 0 0 1 52 43 Z" fill="#ff9100"/><path d="M32 32 L52 43 A23 23 0 0 1 32 55 Z" fill="#ffea00"/><path d="M32 32 L32 55 A23 23 0 0 1 12 43 Z" fill="#00e676"/><path d="M32 32 L12 43 A23 23 0 0 1 12 21 Z" fill="#00b0ff"/><path d="M32 32 L12 21 A23 23 0 0 1 32 9 Z" fill="#d500f9"/><circle cx="32" cy="32" r="6" fill="#fff"/></svg>`,
   crate: `<svg class="piece-svg" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="6" fill="#b87333" stroke="#4e2a0c" stroke-width="3"/><line x1="10" y1="10" x2="54" y2="54" stroke="#5c3317" stroke-width="5"/><line x1="54" y1="10" x2="10" y2="54" stroke="#5c3317" stroke-width="5"/><rect x="6" y="6" width="52" height="52" rx="6" fill="none" stroke="#e0a96d" stroke-width="2"/></svg>`
 };
@@ -782,7 +833,7 @@ function renderHUD() {
 
   document.getElementById("goals-box").innerHTML = goals.map(g => `
     <div class="goal-row ${g.count <= 0 ? 'done' : ''}">
-      ${FRUIT_SVGS[g.type]}
+      <img src="${SPRITES.fruits[g.type] || ''}" alt="" />
       <span>${g.count <= 0 ? '✔' : g.count}</span>
     </div>
   `).join("");
@@ -816,20 +867,25 @@ function renderBoard() {
       const el = document.createElement("div");
       el.className = "cell" + ((r + c) % 2 === 1 ? " alt" : "");
       if (cell.honey) el.classList.add("honey");
+
+      let imgSrc = null, extraCls = "";
       if (cell.crate) {
-        el.classList.add("crate");
-        el.innerHTML = SPECIAL_SVGS.crate;
+        imgSrc = SPRITES.specials.crate;
       } else {
         if (cell.ice) el.classList.add("ice");
-        if (cell.special === "rocketH") el.innerHTML = SPECIAL_SVGS.rocketH;
-        else if (cell.special === "rocketV") el.innerHTML = SPECIAL_SVGS.rocketV;
-        else if (cell.special === "bomb") el.innerHTML = SPECIAL_SVGS.bomb;
-        else if (cell.special === "star") el.innerHTML = SPECIAL_SVGS.star;
-        else if (cell.fruit >= 0) el.innerHTML = FRUIT_SVGS[cell.fruit];
+        if (cell.special === "rocketH") { imgSrc = SPRITES.specials.rocket; extraCls = " rot-h"; }
+        else if (cell.special === "rocketV") { imgSrc = SPRITES.specials.rocket; }
+        else if (cell.special === "bomb") { imgSrc = SPRITES.specials.bomb; }
+        else if (cell.special === "star") { imgSrc = SPRITES.specials.star; }
+        else if (cell.fruit >= 0) { imgSrc = SPRITES.fruits[cell.fruit]; }
+      }
 
-        if (cell.popping && el.firstChild) {
-          el.firstChild.classList.add("pop-anim");
-        }
+      if (imgSrc) {
+        const img = document.createElement("img");
+        img.src = imgSrc;
+        img.className = "piece-img" + extraCls;
+        if (cell.popping) img.classList.add("pop-anim");
+        el.appendChild(img);
       }
       if (selected && selected.r === r && selected.c === c) el.classList.add("selected");
 
