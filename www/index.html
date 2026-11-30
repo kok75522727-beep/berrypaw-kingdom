@@ -650,10 +650,7 @@ sliceSheet("fruits.png", 3, 2, (list) => {
 sliceSheet("specials.png", 2, 2, (list) => {
   SPRITES.specials = { rocket: list[0], bomb: list[1], star: list[2], crate: list[3] };
   if (document.getElementById("game-screen").classList.contains("active")) renderBoard();
-});"34" r="21" fill="url(#gb)" stroke="#ffd54f" stroke-width="2"/><polygon points="32,21 35,29 44,29 37,34 39,43 32,38 25,43 27,34 20,29 29,29" fill="#ffea00"/><path d="M40 15 Q46 8 52 11" fill="none" stroke="#ffd54f" stroke-width="3"/><circle cx="52" cy="11" r="4" fill="#ff1744"/></svg>`,
-  star: `<svg class="piece-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="23" fill="#fff" stroke="#ffea00" stroke-width="3"/><path d="M32 32 L32 9 A23 23 0 0 1 52 21 Z" fill="#ff1744"/><path d="M32 32 L52 21 A23 23 0 0 1 52 43 Z" fill="#ff9100"/><path d="M32 32 L52 43 A23 23 0 0 1 32 55 Z" fill="#ffea00"/><path d="M32 32 L32 55 A23 23 0 0 1 12 43 Z" fill="#00e676"/><path d="M32 32 L12 43 A23 23 0 0 1 12 21 Z" fill="#00b0ff"/><path d="M32 32 L12 21 A23 23 0 0 1 32 9 Z" fill="#d500f9"/><circle cx="32" cy="32" r="6" fill="#fff"/></svg>`,
-  crate: `<svg class="piece-svg" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="6" fill="#b87333" stroke="#4e2a0c" stroke-width="3"/><line x1="10" y1="10" x2="54" y2="54" stroke="#5c3317" stroke-width="5"/><line x1="54" y1="10" x2="10" y2="54" stroke="#5c3317" stroke-width="5"/><rect x="6" y="6" width="52" height="52" rx="6" fill="none" stroke="#e0a96d" stroke-width="2"/></svg>`
-};
+});
 
 let state = JSON.parse(localStorage.getItem("bpk_save_v2")) || {
   level: 1, coins: 1200, gems: 45, xp: 40, lastDaily: "", winsToday: 0, sound: true,
