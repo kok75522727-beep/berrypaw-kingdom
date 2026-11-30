@@ -855,39 +855,24 @@ function updateBoosterUI() {
   else banner.classList.remove("show");
 }
 
-function renderBoard() {
+let boardCells = [];
+function buildBoardDOM() {
   const b = document.getElementById("board");
   b.innerHTML = "";
+  boardCells = [];
   for (let r = 0; r < SIZE; r++) {
+    boardCells[r] = [];
     for (let c = 0; c < SIZE; c++) {
-      const cell = grid[r][c];
       const el = document.createElement("div");
       el.className = "cell" + ((r + c) % 2 === 1 ? " alt" : "");
-      if (cell.honey) el.classList.add("honey");
-
-      let imgSrc = null, extraCls = "";
-      if (cell.crate) {
-        imgSrc = SPRITES.specials.crate;
-      } else {
-        if (cell.ice) el.classList.add("ice");
-        if (cell.special === "rocketH") { imgSrc = SPRITES.specials.rocket; extraCls = " rot-h"; }
-        else if (cell.special === "rocketV") { imgSrc = SPRITES.specials.rocket; }
-        else if (cell.special === "bomb") { imgSrc = SPRITES.specials.bomb; }
-        else if (cell.special === "star") { imgSrc = SPRITES.specials.star; }
-        else if (cell.fruit >= 0) { imgSrc = SPRITES.fruits[cell.fruit]; }
-      }
-
-      if (imgSrc) {
-        const img = document.createElement("img");
-        img.src = imgSrc;
-        img.className = "piece-img" + extraCls;
-        if (cell.popping) img.classList.add("pop-anim");
-        el.appendChild(img);
-      }
-      if (selected && selected.r === r && selected.c === c) el.classList.add("selected");
+      const img = document.createElement("img");
+      img.className = "piece-img";
+      img.style.display = "none";
+      el.appendChild(img);
 
       el.onclick = () => onCellTap(r, c);
       el.ontouchstart = (e) => {
+        const cell = grid[r][c];
         if (busy || armedBooster || cell.crate || cell.ice) return;
         touchStart = { r, c, x: e.touches[0].clientX, y: e.touches[0].clientY };
       };
@@ -906,6 +891,42 @@ function renderBoard() {
         touchStart = null;
       };
       b.appendChild(el);
+      boardCells[r][c] = { el, img, lastSrc: "" };
+    }
+  }
+}
+
+function renderBoard() {
+  if (boardCells.length === 0) buildBoardDOM();
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+      const cell = grid[r][c];
+      const slot = boardCells[r][c];
+      const { el, img } = slot;
+
+      el.classList.toggle("honey", !!cell.honey);
+      el.classList.toggle("ice", !cell.crate && !!cell.ice);
+      el.classList.toggle("selected", !!(selected && selected.r === r && selected.c === c));
+
+      let imgSrc = null, extraCls = "";
+      if (cell.crate) {
+        imgSrc = SPRITES.specials.crate;
+      } else {
+        if (cell.special === "rocketH") { imgSrc = SPRITES.specials.rocket; extraCls = " rot-h"; }
+        else if (cell.special === "rocketV") { imgSrc = SPRITES.specials.rocket; }
+        else if (cell.special === "bomb") { imgSrc = SPRITES.specials.bomb; }
+        else if (cell.special === "star") { imgSrc = SPRITES.specials.star; }
+        else if (cell.fruit >= 0) { imgSrc = SPRITES.fruits[cell.fruit]; }
+      }
+
+      if (imgSrc) {
+        if (slot.lastSrc !== imgSrc) { img.src = imgSrc; slot.lastSrc = imgSrc; }
+        img.style.display = "block";
+        img.className = "piece-img" + extraCls + (cell.popping ? " pop-anim" : "");
+      } else {
+        img.style.display = "none";
+        slot.lastSrc = "";
+      }
     }
   }
 }
@@ -948,8 +969,16 @@ async function onCellTap(r, c) {
 
 async function trySwap(r1, c1, r2, c2) {
   busy = true;
+  const img1 = boardCells[r1]?.[c1]?.img;
+  const img2 = boardCells[r2]?.[c2]?.img;
+  const dx = (c2 - c1) * 106, dy = (r2 - r1) * 106;
+  if (img1) { img1.style.transition = "transform 0.13s ease-out"; img1.style.transform = `translate(${dx}%, ${dy}%)`; }
+  if (img2) { img2.style.transition = "transform 0.13s ease-out"; img2.style.transform = `translate(${-dx}%, ${-dy}%)`; }
+  await sleep(130);
+  if (img1) { img1.style.transition = ""; img1.style.transform = ""; }
+  if (img2) { img2.style.transition = ""; img2.style.transform = ""; }
   const a = grid[r1][c1], b = grid[r2][c2];
-  grid[r1][c1] = b; grid[r2][c2] = a; renderBoard(); await sleep(140);
+  grid[r1][c1] = b; grid[r2][c2] = a; renderBoard();
 
   if (a.special === "star" || b.special === "star") {
     moves--; triggerShake(); sfxBomb();
