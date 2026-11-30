@@ -271,7 +271,8 @@
   .board-leaf-tr { right: 8px; transform: rotate(25deg); }
 
   #board {
-    width: 100%; height: 100%; display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
+    width: 100%; height: 100%; display: grid;
+    grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(7, 1fr); gap: 3px;
     background: linear-gradient(180deg, #1e5bbf 0%, #103b8a 100%) !important;
     padding: 5px; border-radius: 16px;
     touch-action: none; position: relative; overflow: hidden;
@@ -279,7 +280,8 @@
   .cell {
     background: rgba(255, 255, 255, 0.16); border-radius: 9px;
     display: flex; align-items: center; justify-content: center;
-    position: relative; cursor: pointer; transition: transform 0.14s, background 0.14s;
+    position: relative; cursor: pointer; min-width: 0; min-height: 0; overflow: hidden;
+    transition: transform 0.14s, background 0.14s;
   }
   .cell.alt { background: rgba(255, 255, 255, 0.25); }
   .cell.selected {
@@ -374,6 +376,32 @@
   }
 
   /* BEAM & PARTICLE EFFECTS */
+  .bomb-shockwave {
+    position: absolute; width: 42px; height: 42px; border-radius: 50%;
+    border: 5px solid #ffea00;
+    background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,145,0,0.65) 55%, transparent 75%);
+    box-shadow: 0 0 28px #ff1744, inset 0 0 14px #fff;
+    transform: translate(-50%, -50%) scale(0.3); pointer-events: none; z-index: 36;
+    animation: shockExpand 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes shockExpand {
+    0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(4.2); opacity: 0; }
+  }
+  .praise-banner {
+    position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%) scale(0.4);
+    font-size: 28px; font-weight: 900; letter-spacing: 1px; color: #ffea00;
+    -webkit-text-stroke: 1.5px #6a1b9a;
+    text-shadow: 0 4px 0 #4a148c, 0 8px 18px rgba(0,0,0,0.8);
+    pointer-events: none; z-index: 45; white-space: nowrap;
+    animation: praisePop 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes praisePop {
+    0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+    25% { transform: translate(-50%, -50%) scale(1.18); opacity: 1; }
+    75% { transform: translate(-50%, -65%) scale(1.0); opacity: 1; }
+    100% { transform: translate(-50%, -95%) scale(0.9); opacity: 0; }
+  }
   .beam-h, .beam-v {
     position: absolute; background: linear-gradient(90deg, transparent, #fff, #ffea00, #ff1744, #fff, transparent);
     box-shadow: 0 0 16px #ffea00; z-index: 30; pointer-events: none; animation: beamFlash 0.35s forwards;
@@ -885,20 +913,22 @@ function buildBoardDOM() {
         if (busy || armedBooster || cell.crate || cell.ice) return;
         touchStart = { r, c, x: e.touches[0].clientX, y: e.touches[0].clientY };
       };
-      el.ontouchend = (e) => {
+      el.ontouchmove = (e) => {
         if (!touchStart || busy || armedBooster) return;
-        const dx = e.changedTouches[0].clientX - touchStart.x;
-        const dy = e.changedTouches[0].clientY - touchStart.y;
-        if (Math.abs(dx) > 20 || Math.abs(dy) > 20) {
-          let nr = touchStart.r, nc = touchStart.c;
+        const dx = e.touches[0].clientX - touchStart.x;
+        const dy = e.touches[0].clientY - touchStart.y;
+        if (Math.abs(dx) > 16 || Math.abs(dy) > 16) {
+          const sr = touchStart.r, sc = touchStart.c;
+          touchStart = null;
+          let nr = sr, nc = sc;
           if (Math.abs(dx) > Math.abs(dy)) nc += dx > 0 ? 1 : -1;
           else nr += dy > 0 ? 1 : -1;
           if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && !grid[nr][nc].crate && !grid[nr][nc].ice) {
-            selected = null; trySwap(touchStart.r, touchStart.c, nr, nc);
+            selected = null; trySwap(sr, sc, nr, nc);
           }
         }
-        touchStart = null;
       };
+      el.ontouchend = () => { touchStart = null; };
       b.appendChild(el);
       boardCells[r][c] = { el, img, lastSrc: "" };
     }
@@ -1125,6 +1155,14 @@ function popCell(r, c) {
   }
   if (sp === "bomb") {
     sfxBomb(); triggerShake();
+    const bEl = document.getElementById("board");
+    const sw = document.createElement("div");
+    sw.className = "bomb-shockwave";
+    sw.style.left = (((c + 0.5) / SIZE) * 100) + "%";
+    sw.style.top = (((r + 0.5) / SIZE) * 100) + "%";
+    bEl.appendChild(sw); setTimeout(() => sw.remove(), 430);
+    spawnParticles(r, c, "#ff1744", 18);
+    spawnPraise("💥 MEGA BLAST!");
     for (let dr = -1; dr <= 1; dr++)
       for (let dc = -1; dc <= 1; dc++)
         if (r+dr>=0 && r+dr<SIZE && c+dc>=0 && c+dc<SIZE) popCell(r+dr, c+dc);
@@ -1335,6 +1373,12 @@ function showHintMove() {
       }
     }
   }
+}
+function spawnPraise(text) {
+  const wrap = document.getElementById("g-middle");
+  const el = document.createElement("div");
+  el.className = "praise-banner"; el.textContent = text;
+  wrap.appendChild(el); setTimeout(() => el.remove(), 820);
 }
 function spawnFloatPts(text) {
   const wrap = document.getElementById("g-middle");
