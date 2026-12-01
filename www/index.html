@@ -1236,14 +1236,13 @@ function popCell(r, c) {
     for (let i = 0; i < SIZE; i++) popCell(i, c);
   }
   if (sp === "bomb") {
-    sfxBomb(); triggerShake();
+    sfxBomb();
     const bEl = document.getElementById("board");
     const sw = document.createElement("div");
     sw.className = "bomb-shockwave";
     sw.style.left = (((c + 0.5) / SIZE) * 100) + "%";
     sw.style.top = (((r + 0.5) / SIZE) * 100) + "%";
-    bEl.appendChild(sw); setTimeout(() => sw.remove(), 340);
-    spawnParticles(r, c, "#ff1744", 6);
+    bEl.appendChild(sw); setTimeout(() => sw.remove(), 320);
     for (let dr = -1; dr <= 1; dr++)
       for (let dc = -1; dc <= 1; dc++)
         if (r+dr>=0 && r+dr<SIZE && c+dc>=0 && c+dc<SIZE) popCell(r+dr, c+dc);
@@ -1475,30 +1474,38 @@ async function checkEnd() {
     const remMoves = moves;
     if (remMoves > 0) {
       spawnPraise("🎉 BONUS BLAST!");
-      const blastCells = [];
+      await sleep(320);
+      const ptsStep = remMoves >= 6
+        ? Math.max(220, Math.ceil((cfg.targetScore - score + 100) / remMoves))
+        : 220;
+
       while (moves > 0) {
         moves--;
         const rr = Math.floor(Math.random() * SIZE);
         const cc = Math.floor(Math.random() * SIZE);
-        grid[rr][cc].special = Math.random() > 0.5 ? "bomb" : "rocketH";
-        blastCells.push([rr, cc]);
-      }
-      renderHUD(); renderBoard();
-      await sleep(220);
-      for (const [rr, cc] of blastCells) {
+        const spType = Math.random() > 0.45 ? (Math.random() > 0.5 ? "rocketH" : "rocketV") : "bomb";
+        grid[rr][cc].special = spType;
+        grid[rr][cc].popping = false;
+        renderHUD(); renderBoard();
+        await sleep(140);
+
         popCell(rr, cc);
-        score += 190;
+        score += ptsStep;
+        renderHUD(); renderBoard();
+        await sleep(160);
+
+        for (let r = 0; r < SIZE; r++)
+          for (let c = 0; c < SIZE; c++)
+            if (grid[r][c].popping) { grid[r][c].fruit = -1; grid[r][c].special = null; grid[r][c].popping = false; }
+        dropAndRefill();
         renderBoard();
-        await sleep(55);
+        await sleep(90);
       }
-      for (let r = 0; r < SIZE; r++)
-        for (let c = 0; c < SIZE; c++)
-          if (grid[r][c].popping) { grid[r][c].fruit = -1; grid[r][c].special = null; grid[r][c].popping = false; }
-      dropAndRefill();
+
       if (remMoves >= 6) score = Math.max(score, cfg.targetScore);
       else if (remMoves >= 3) score = Math.max(score, Math.round(cfg.targetScore * 0.72));
-      renderHUD(); renderBoard();
-      await sleep(280);
+      renderHUD();
+      await sleep(350);
     }
     sfxWin();
     const reward = cfg.isSuper ? 300 : cfg.isHard ? 200 : 120;
