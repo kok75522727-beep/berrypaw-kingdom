@@ -289,17 +289,18 @@
     box-shadow: inset 0 0 10px #fff, 0 0 12px #ffea00; z-index: 4;
   }
   .cell.honey {
-    background: linear-gradient(180deg, #ffca28 0%, #ff8f00 100%);
-    box-shadow: inset 0 2px 4px #fff59d, inset 0 -3px 4px #e65100;
-  }
-  .cell.crate {
-    background: linear-gradient(135deg, #c68642, #8d5524);
-    border: 2px solid #5c3317; box-shadow: inset 0 0 0 2px #a4682e;
+    background: var(--honey-bg, linear-gradient(180deg, #ffca28 0%, #ff8f00 100%)) center / 108% no-repeat;
+    box-shadow: inset 0 0 6px rgba(255, 213, 79, 0.8);
   }
   .cell.ice::after {
-    content: ""; position: absolute; inset: 1px; border-radius: 8px;
-    background: linear-gradient(135deg, rgba(179,229,252,0.68), rgba(41,182,246,0.45));
-    border: 2px solid #e1f5fe; box-shadow: inset 0 0 8px #fff; pointer-events: none;
+    content: ""; position: absolute; inset: 0; border-radius: 9px;
+    background: var(--ice-bg, rgba(41,182,246,0.45)) center / 104% no-repeat;
+    opacity: 0.84; pointer-events: none; z-index: 3;
+  }
+  .cell.chain::after {
+    content: ""; position: absolute; inset: 0; border-radius: 9px;
+    background: var(--chain-bg, none) center / 104% no-repeat;
+    pointer-events: none; z-index: 4;
   }
   .piece-img {
     width: 92%; height: 92%; object-fit: contain; pointer-events: none;
@@ -355,7 +356,7 @@
     border-color: #ffea00; background: radial-gradient(circle, #ff9100, #dd2c00);
     box-shadow: 0 0 16px #ffea00; transform: scale(1.12);
   }
-  .b-slot svg { width: 28px; height: 28px; }
+  .b-slot img { width: 34px; height: 34px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
   .b-cnt {
     position: absolute; bottom: -3px; right: -3px; min-width: 19px; height: 19px;
     border-radius: 50%; background: #5e35b1; border: 2px solid #fff;
@@ -593,19 +594,19 @@
     <div class="g-bottom-dock">
       <div class="booster-bar">
         <div class="b-slot" id="bslot-hammer" onclick="selectBooster('hammer')" title="Hammer">
-          <svg viewBox="0 0 40 40"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff59d"/><stop offset="50%" stop-color="#ffb300"/><stop offset="100%" stop-color="#e65100"/></linearGradient></defs><rect x="17" y="15" width="6" height="20" rx="3" transform="rotate(-35 20 25)" fill="#d87a28" stroke="#4e2a0c" stroke-width="1.5"/><rect x="7" y="7" width="22" height="12" rx="4" transform="rotate(-35 18 13)" fill="url(#hg)" stroke="#fff" stroke-width="1.5"/></svg>
+          <img id="bimg-hammer" alt="" />
           <span class="b-cnt" id="cnt-hammer">3</span>
         </div>
         <div class="b-slot" id="bslot-shuffle" onclick="useShuffle()" title="Shuffle">
-          <svg viewBox="0 0 40 40"><path d="M7 13 H15 L24 27 H31" fill="none" stroke="#69f0ae" stroke-width="4.5" stroke-linecap="round"/><polygon points="30,21 37,27 30,33" fill="#69f0ae"/><path d="M7 27 H15 L24 13 H31" fill="none" stroke="#ffea00" stroke-width="4.5" stroke-linecap="round"/><polygon points="30,7 37,13 30,19" fill="#ffea00"/></svg>
+          <img id="bimg-shuffle" alt="" />
           <span class="b-cnt" id="cnt-shuffle">3</span>
         </div>
         <div class="b-slot" id="bslot-bomb" onclick="selectBooster('bomb')" title="Bomb">
-          <svg viewBox="0 0 40 40"><defs><radialGradient id="bg3" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ea80fc"/><stop offset="60%" stop-color="#6a1b9a"/><stop offset="100%" stop-color="#2a0845"/></radialGradient></defs><circle cx="19" cy="23" r="12" fill="url(#bg3)" stroke="#ffd54f" stroke-width="1.8"/><polygon points="19,15 21,20 27,20 22,23 24,29 19,26 14,29 16,23 11,20 17,20" fill="#ffea00"/><path d="M26 12 Q30 7 34 9" fill="none" stroke="#ffd54f" stroke-width="2.5"/><circle cx="34" cy="9" r="3" fill="#ff1744"/></svg>
+          <img id="bimg-bomb" alt="" />
           <span class="b-cnt" id="cnt-bomb">2</span>
         </div>
         <div class="b-slot" id="bslot-plus5" onclick="usePlus5()" title="+5 Moves">
-          <span style="font-size:18px;font-weight:900;color:#ffea00;-webkit-text-stroke:1px #5d3010;text-shadow:0 2px 3px #000">+5</span>
+          <img id="bimg-plus5" alt="" />
           <span class="b-cnt" id="cnt-plus5">2</span>
         </div>
       </div>
@@ -688,6 +689,20 @@ sliceSheet("specials.png", 2, 2, (list) => {
   SPRITES.specials = { rocket: list[0], bomb: list[1], star: list[2], crate: list[3] };
   if (document.getElementById("game-screen").classList.contains("active")) renderBoard();
 });
+sliceSheet("boosters.png", 2, 2, (list) => {
+  ["hammer", "shuffle", "bomb", "plus5"].forEach((k, idx) => {
+    const el = document.getElementById("bimg-" + k);
+    if (el && list[idx]) el.src = list[idx];
+  });
+});
+sliceSheet("obstacles.png", 2, 2, (list) => {
+  SPRITES.specials.crate = list[0];
+  SPRITES.obstacles = { crate: list[0], ice: list[1], honey: list[2], chain: list[3] };
+  document.documentElement.style.setProperty("--ice-bg", `url("${list[1]}")`);
+  document.documentElement.style.setProperty("--honey-bg", `url("${list[2]}")`);
+  document.documentElement.style.setProperty("--chain-bg", `url("${list[3]}")`);
+  if (document.getElementById("game-screen").classList.contains("active")) { renderHUD(); renderBoard(); }
+});
 
 let state = JSON.parse(localStorage.getItem("bpk_save_v2")) || {
   level: 1, coins: 1200, gems: 45, xp: 40, lastDaily: "", winsToday: 0, sound: true,
@@ -752,15 +767,17 @@ function getLevelConfig(lv) {
   const numColors = lv <= 2 ? 5 : 6;
   const baseMoves = Math.max(14, 22 - Math.floor(lv / 15) - (isSuper ? 4 : isHard ? 2 : 0));
 
-  const crateCount = lv >= 2 ? Math.min(14, 3 + Math.floor(lv * 0.6)) : 0;
-  const iceCount = lv >= 3 ? Math.min(14, 3 + Math.floor(lv * 0.5)) : 0;
-  const honeyCount = lv >= 4 ? Math.min(16, 4 + Math.floor(lv * 0.5)) : 0;
+  const crateCount = lv >= 2 ? Math.min(12, 3 + Math.floor(lv * 0.5)) : 0;
+  const iceCount = lv >= 3 ? Math.min(12, 3 + Math.floor(lv * 0.45)) : 0;
+  const honeyCount = lv >= 4 ? Math.min(14, 4 + Math.floor(lv * 0.45)) : 0;
+  const chainCount = lv >= 6 ? Math.min(10, 2 + Math.floor(lv * 0.35)) : 0;
 
   const indices = [0, 1, 4, 2, 3, 5];
   const goals = [];
   if (crateCount > 0) goals.push({ kind: "crate", count: crateCount });
   if (iceCount > 0) goals.push({ kind: "ice", count: iceCount });
   if (honeyCount > 0 && lv >= 5) goals.push({ kind: "honey", count: honeyCount });
+  if (chainCount > 0) goals.push({ kind: "chain", count: chainCount });
 
   const fruitGoalsNeeded = lv === 1 ? 2 : Math.max(1, 3 - goals.length);
   for (let i = 0; i < fruitGoalsNeeded; i++) {
@@ -871,9 +888,10 @@ function renderHUD() {
 
   document.getElementById("goals-box").innerHTML = goals.map(g => {
     let icon = "";
-    if (g.kind === "crate") icon = `<img src="${SPRITES.specials.crate || ''}" alt="" />`;
-    else if (g.kind === "ice") icon = `<span style="font-size:16px">🧊</span>`;
-    else if (g.kind === "honey") icon = `<span style="font-size:16px">🍯</span>`;
+    if (g.kind === "crate") icon = `<img src="${SPRITES.obstacles?.crate || SPRITES.specials.crate || ''}" alt="" />`;
+    else if (g.kind === "ice") icon = `<img src="${SPRITES.obstacles?.ice || ''}" alt="" />`;
+    else if (g.kind === "honey") icon = `<img src="${SPRITES.obstacles?.honey || ''}" alt="" />`;
+    else if (g.kind === "chain") icon = `<img src="${SPRITES.obstacles?.chain || ''}" alt="" />`;
     else icon = `<img src="${SPRITES.fruits[g.type] || ''}" alt="" />`;
     return `
       <div class="goal-row ${g.count <= 0 ? 'done' : ''}">
@@ -955,6 +973,7 @@ function renderBoard() {
 
       el.classList.toggle("honey", !!cell.honey);
       el.classList.toggle("ice", !cell.crate && !!cell.ice);
+      el.classList.toggle("chain", !cell.crate && !!cell.chain);
       el.classList.toggle("selected", !!(selected && selected.r === r && selected.c === c));
 
       let imgSrc = null, extraCls = "";
@@ -1143,6 +1162,7 @@ function popCell(r, c) {
   const cell = grid[r][c];
   if (!cell || cell.crate || cell.popping) return;
   if (cell.honey) { cell.honey = false; decGoal("honey"); score += 35; }
+  if (cell.chain) { cell.chain = false; decGoal("chain"); score += 45; return; }
   if (cell.ice) { cell.ice = false; decGoal("ice"); score += 35; return; }
   if (cell.fruit < 0 && !cell.special) return;
 
