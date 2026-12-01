@@ -878,7 +878,7 @@ function initBoard() {
     let r = 2 + Math.floor(cfg.rng() * 4), c = Math.floor(cfg.rng() * SIZE);
     if (!grid[r][c].crate && !grid[r][c].ice && !grid[r][c].chain) { grid[r][c].chain = true; placed++; }
   }
-}း
+}
 
 function renderHUD() {
   const mEl = document.getElementById("moves-txt");
