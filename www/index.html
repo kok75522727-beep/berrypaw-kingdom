@@ -873,7 +873,12 @@ function initBoard() {
     let r = 5 + Math.floor(cfg.rng() * 2), c = Math.floor(cfg.rng() * SIZE);
     if (!grid[r][c].crate && !grid[r][c].honey) { grid[r][c].honey = true; placed++; }
   }
-}
+  placed = 0;
+  while (placed < (cfg.chainCount || 0)) {
+    let r = 2 + Math.floor(cfg.rng() * 4), c = Math.floor(cfg.rng() * SIZE);
+    if (!grid[r][c].crate && !grid[r][c].ice && !grid[r][c].chain) { grid[r][c].chain = true; placed++; }
+  }
+}း
 
 function renderHUD() {
   const mEl = document.getElementById("moves-txt");
@@ -1426,8 +1431,7 @@ function spawnFloatPts(text) {
   wrap.appendChild(el); setTimeout(() => el.remove(), 750);
 }
 
-function checkEnd() {
-  async function checkEnd() {
+async function checkEnd() {
   if (goals.every(g => g.count <= 0)) {
     busy = true;
     if (moves > 0) {
